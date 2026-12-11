@@ -100,7 +100,7 @@ em{font-style:italic;color:var(--orange)}
 .scene{position:absolute;left:var(--pad);top:15vh;z-index:6}
 .scene--hero .attract .line{display:block;overflow:hidden;padding-right:.1em}
 .scene--hero .attract .line>span{display:inline-block}
-.scene--hero .copy{margin-top:4.2rem}
+.scene--hero .copy{margin-top:max(4.2rem,7vh)}
 .scroll-cue{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);z-index:6;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:.75}
 .scroll-cue span{width:1px;height:44px;background:linear-gradient(var(--white),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
@@ -208,50 +208,79 @@ em{font-style:italic;color:var(--orange)}
 .footer p{font-weight:800;font-style:italic;text-transform:uppercase}
 .footer__small{font-family:var(--mono);font-weight:500!important;font-style:normal!important;font-size:.68rem;opacity:.55;letter-spacing:.06em}
 
-/* ---------- DRAWER ---------- */
+/* ---------- SHOP DRAWER (fits the screen: no scrolling) ---------- */
 .drawer{position:fixed;inset:0;z-index:100;visibility:hidden}
 .drawer.is-open{visibility:visible}
 .drawer__scrim{position:absolute;inset:0;background:rgba(10,10,12,.5);backdrop-filter:blur(6px);opacity:0;transition:opacity .45s}
 .drawer.is-open .drawer__scrim{opacity:1}
-.drawer__panel{position:absolute;top:10px;right:10px;bottom:10px;width:min(480px,calc(100vw - 20px));background:var(--white);color:var(--black);border-radius:22px;display:flex;flex-direction:column;transform:translateX(110%);transition:transform .6s var(--ease);overflow:hidden}
+.drawer__panel{position:absolute;top:10px;right:10px;bottom:10px;width:min(460px,calc(100vw - 20px));background:var(--white);color:var(--black);border-radius:22px;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);padding:clamp(14px,2vh,22px) 22px;transform:translateX(110%);transition:transform .6s var(--ease);overflow:hidden}
 .drawer.is-open .drawer__panel{transform:none}
-.drawer__top{display:flex;justify-content:space-between;align-items:center;padding:22px 24px 12px}
-.drawer__top h2{font-weight:900;font-style:italic;text-transform:uppercase;font-size:1.8rem;letter-spacing:-.01em}
+.drawer__top{display:flex;justify-content:space-between;align-items:center;flex:none}
+.drawer__top h2{font-weight:900;font-style:italic;text-transform:uppercase;font-size:1.6rem;letter-spacing:-.01em}
 .drawer__top small{font-family:var(--mono);font-style:normal;font-weight:500;font-size:.65rem;letter-spacing:.1em;opacity:.55;vertical-align:middle;margin-left:.4em}
-.drawer__x{width:38px;height:38px;border-radius:50%;background:var(--black);color:var(--white);font-size:1.3rem}
-.drawer__body{flex:1;overflow:auto;padding:4px 24px 20px}
-.fridge{height:112px;border-radius:16px;background:linear-gradient(#26262b,#111113);border:4px solid #3a3a40;box-shadow:inset 0 0 30px rgba(0,0,0,.6);display:flex;align-items:flex-end;gap:2px;padding:8px 10px 6px;overflow:hidden;position:relative}
-.fridge::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;background:#55555c}
-.fridge:empty::before{content:"Your fridge is empty. Add a pack.";color:rgba(255,255,255,.45);font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;margin:auto}
-.fridge img{height:84px;width:auto;animation:drop .5s var(--ease) both}
+.drawer__x{width:36px;height:36px;border-radius:50%;background:var(--black);color:var(--white);font-size:1.3rem}
+
+.fridge{flex:none;height:clamp(54px,8vh,78px);border-radius:14px;background:linear-gradient(#26262b,#111113);border:3px solid #3a3a40;box-shadow:inset 0 0 24px rgba(0,0,0,.6);display:flex;align-items:flex-end;gap:1px;padding:6px 8px 5px;overflow:hidden;position:relative}
+.fridge::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:#55555c}
+.fridge:empty::before{content:"Your fridge is empty";color:rgba(255,255,255,.45);font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;margin:auto}
+.fridge img{height:88%;width:auto;animation:drop .5s var(--ease) both}
 @keyframes drop{from{transform:translateY(-120%);opacity:0}}
-.lines{list-style:none;margin:14px 0 22px}
-.lines li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.08)}
-.lines img{height:44px;width:auto}
-.lines .ln-name{flex:1;font-weight:800;text-transform:uppercase;font-size:.9rem}
-.lines .ln-name small{display:block;font-family:var(--mono);font-weight:500;text-transform:none;font-size:.68rem;opacity:.55}
-.qty{display:flex;align-items:center;gap:8px;font-weight:700}
-.qty button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
-.lines .ln-price{font-family:var(--mono);font-size:.8rem;min-width:5em;text-align:right}
-.mix{background:#ece7dd;border-radius:18px;padding:16px}
-.mix__head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
-.mix__head h3{font-weight:900;font-style:italic;text-transform:uppercase;font-size:1.2rem}
-.mix__head span{font-family:var(--mono);font-size:.72rem}
-.mix__grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:#c9a978;padding:8px;border-radius:12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.2)}
-.slot{aspect-ratio:1/1.5;border-radius:8px;background:#b38f5c;box-shadow:inset 0 3px 6px rgba(0,0,0,.25);display:grid;place-items:center;overflow:hidden}
-.slot img{height:92%;width:auto;animation:drop .4s var(--ease) both;cursor:pointer}
-.mix__pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.mix__pick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;background:var(--white);transition:transform .3s var(--ease)}
-.mix__pick button:hover{transform:translateY(-3px)}
-.mix__pick img{height:56px;width:auto}
-.mix__pick span{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.1em}
-.mix__actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.mix__actions .cta{margin-left:auto}
+
+/* segmented tabs */
+.seg{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#ece7dd;padding:4px;border-radius:14px}
+.seg__btn{padding:.6rem .4rem;border-radius:10px;font-weight:800;text-transform:uppercase;font-size:.85rem;line-height:1.1;transition:background .25s,color .25s}
+.seg__btn small{display:block;font-family:var(--mono);font-weight:500;font-size:.6rem;letter-spacing:.06em;text-transform:none;opacity:.65;margin-top:2px}
+.seg__btn.is-on{background:var(--black);color:var(--white)}
+.seg--sm .seg__btn{font-size:.68rem;padding:.5rem .3rem}
+
+.pane{display:none;flex:none;flex-direction:column;gap:clamp(6px,1.1vh,10px)}
+.pane.is-on{display:flex}
+
+/* single cans */
+.row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:clamp(4px,.8vh,8px) 10px;border-radius:14px;background:#f0ece4}
+.row img{height:clamp(40px,6vh,54px);width:auto}
+.row__name{font-weight:800;text-transform:uppercase;font-size:.95rem}
+.row__name small{display:block;font-family:var(--mono);font-weight:500;text-transform:none;font-size:.66rem;opacity:.6}
+.row__price{font-family:var(--mono);font-size:.78rem;opacity:.7}
+.qty{display:flex;align-items:center;gap:8px;font-weight:800}
+.qty b{min-width:1.4em;text-align:center}
+.qty button{width:30px;height:30px;border-radius:50%;background:var(--white);border:1px solid rgba(0,0,0,.15);font-weight:700}
+.qty button:hover{background:var(--black);color:var(--white)}
+.qty--sm{gap:6px}
+.qty--sm button{width:24px;height:24px;font-size:.8rem}
+
+/* 8-pack builder */
+.pack__hint{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;opacity:.7;text-align:center}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;background:#c9a978;padding:7px;border-radius:12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.2)}
+.slot{aspect-ratio:1/2.1;max-height:clamp(54px,9vh,92px);border-radius:7px;background:#b38f5c;box-shadow:inset 0 3px 6px rgba(0,0,0,.25);display:grid;place-items:center;overflow:hidden}
+.slot span{color:rgba(255,255,255,.45);font-weight:800}
+.slot img{height:94%;width:auto;animation:drop .4s var(--ease) both}
+.slot img[data-slot]{cursor:pointer}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.picks[hidden]{display:none}
+.picks button{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;border-radius:12px;background:#f0ece4;border:2px solid transparent;transition:transform .25s var(--ease),border-color .25s}
+.picks button:hover{transform:translateY(-2px)}
+.picks button.is-on{border-color:var(--black)}
+.picks img{height:34px;width:auto}
+.picks span{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.08em}
+.pack__actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pack__actions .cta{margin-left:auto;box-shadow:none}
 .link{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;text-decoration:underline;text-underline-offset:3px}
-.drawer__foot{padding:16px 24px 22px;border-top:1px solid rgba(0,0,0,.08)}
-.total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.link[hidden]{display:none}
+
+/* basket: fills the remaining space */
+.basket{list-style:none;flex:1 1 auto;min-height:0;overflow:auto;padding-right:6px;border-top:1px solid rgba(0,0,0,.1);padding-top:4px}
+.basket li{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.basket img{height:32px;width:auto}
+.basket p{font-weight:800;text-transform:uppercase;font-size:.78rem;line-height:1.15}
+.basket p small{display:block;font-family:var(--mono);font-weight:500;text-transform:none;font-size:.62rem;opacity:.55}
+.basket .ln-price{font-family:var(--mono);font-size:.75rem;min-width:4.4em;text-align:right}
+.basket__empty{display:block!important;font-family:var(--mono);font-size:.7rem;opacity:.5;text-align:center;padding:10px 0!important;border:0!important}
+
+.drawer__foot{flex:none;padding-top:10px;border-top:1px solid rgba(0,0,0,.1)}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
 .total span{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.1em}
-.total b{font-size:1.6rem;font-style:italic}
+.total b{font-size:1.5rem;font-style:italic}
 .drawer__foot .cta,.cheers .cta{box-shadow:none}
 .cheers{position:absolute;inset:70px 0 0;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 .cheers[hidden]{display:none}
@@ -259,6 +288,7 @@ em{font-style:italic;color:var(--orange)}
 .cheers__cans img{height:150px;width:auto;margin:0 -18px}
 .cheers__cans img:nth-child(2){height:180px;z-index:1}
 .cheers h3{font-weight:900;font-style:italic;text-transform:uppercase;font-size:4rem;letter-spacing:-.02em}
+@media (max-height:760px){.fridge{display:none}}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:900px){
@@ -279,7 +309,7 @@ em{font-style:italic;color:var(--orange)}
   .flv__card,.gauge{display:none}
   .flv__copy{display:none}
   .attract--flv{font-size:16vw}
-  .cta-block{left:var(--pad);right:var(--pad);text-align:center;bottom:12.5vh}
+  .cta-block{left:var(--pad);right:var(--pad);text-align:center;bottom:calc(2vh + 92px)}
   .flv .cta-block__note{display:none}
   .cta-block--hero{bottom:5vh}
   .scroll-cue,.hint{display:none}
@@ -353,3 +383,21 @@ em{font-style:italic;color:var(--orange)}
 
 /* "Scroll to dive in" sits inside the cola: keep it white */
 .scroll-cue{color:#fff;opacity:.9}
+
+/* nothing may push the page sideways (the tilted marquee overhangs on purpose) */
+html,body{overflow-x:clip}
+/* shake hint sits just above the flavour switcher, clear of the headlines */
+.hint{top:auto;bottom:calc(3vh + 92px)}
+
+/* big screens (1920+ wide): scale the whole rem-based layout with the screen, limited by height */
+@media (min-width:1921px){
+  html{font-size:max(16px,min(.833vw,1.481vh))}
+  .chip{width:clamp(150px,13vw,13rem)}
+  .gauge{width:12rem}
+  .gauge__svg{width:9.4rem}
+  .switcher img{height:2.9rem}
+  .switcher button{width:6.5rem}
+  .nav__logo img{height:1.75rem}
+  .drawer__panel{width:min(29rem,calc(100vw - 20px))}
+  .hint{bottom:calc(3vh + 6.6rem)}
+}

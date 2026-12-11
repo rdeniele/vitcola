@@ -239,7 +239,7 @@ function waterLevel(above, below, extraAbove = 0) {
   return 1 - gsap.utils.clamp(H * 0.3, H * 0.88, y) / H;
 }
 const LV = {
-  hero: () => waterLevel([$('#sceneHero h1')], [$('#sceneHero .copy'), $('#heroCta')]),
+  hero: () => waterLevel([$('#sceneHero h1'), ...heroLines], [$('#sceneHero .copy'), $('#heroCta')]),
   bx:   () => waterLevel([$('.bx__head'), $('#sceneBx .copy'), $('#sceneBx .cta')], [],
                          Math.max(...chips.map((c, i) => chipPos(i).y + c.offsetHeight / 2))),
   flv:  () => Math.min(...['#flvS', '#flvR', '#flvG'].map(p =>
@@ -423,51 +423,95 @@ ftl.fromTo('.fc--s', { y: vh() * 0.6, rotation: 30 }, { y: 0, rotation: -6, ease
   .from('.final__text > *', { y: 80, autoAlpha: 0, stagger: 0.12, ease: 'power3.out' }, 0.1);
 
 /* =========================================================
-   FRIDGE (cart demo)
+   SHOP — single cans or 8-packs (random · 8 of one · choose your 8)
+   Everything fits in the drawer; nothing needs scrolling.
    ========================================================= */
-const PRICE = 599;
+const SINGLE = 55, PACK = 399, PACK_SIZE = 8;
+const FLAVS = ['strength', 'recovery', 'glow'];
 const IMG = { strength: 'assets/can-strength-front.webp', recovery: 'assets/can-recovery-front.webp', glow: 'assets/can-glow-front.webp' };
 const NAME = { strength: 'Strength', recovery: 'Recovery', glow: 'Glow' };
-const cart = { strength: 0, recovery: 0, glow: 0, mixed: [] };
-let mix = [];
+const cart = { singles: { strength: 0, recovery: 0, glow: 0 }, packs: [] };
+const draft = { mode: 'random', flav: 'strength', cans: [] };
 const drawer = $('#drawer');
 const peso = n => '₱' + n.toLocaleString('en-PH');
+const randomCans = () => Array.from({ length: PACK_SIZE }, () => FLAVS[Math.random() * 3 | 0]);
+const counts = cans => FLAVS.map(k => cans.filter(c => c === k).length);
+const packKey = p => (p.mode === 'random' ? 'random' : p.mode === 'same' ? 'same:' + p.cans[0] : 'custom:' + counts(p.cans).join('-'));
+const packLabel = p => {
+  if (p.mode === 'random') return ['Random 8-pack', 'Surprise mix'];
+  if (p.mode === 'same') return [`${NAME[p.cans[0]]} 8-pack`, '8 × ' + NAME[p.cans[0]]];
+  const c = counts(p.cans);
+  return ['Your 8-pack', FLAVS.map((k, i) => c[i] && `${c[i]} ${NAME[k]}`).filter(Boolean).join(' · ')];
+};
 
-function packs() { return cart.strength + cart.recovery + cart.glow + cart.mixed.length; }
-function render() {
-  const n = packs();
-  $('#cartCount').textContent = n;
-  $('#fridgeCount').textContent = n * 12 + ' cans';
-  $('#total').textContent = peso(n * PRICE);
-  $('#checkout').disabled = n === 0;
-
-  // fridge shelf: one can per 12-pack flavour mix, capped
-  const shelf = [];
-  ['strength', 'recovery', 'glow'].forEach(k => { for (let i = 0; i < cart[k] * 4; i++) shelf.push(k); });
-  cart.mixed.forEach(m => m.filter((_, i) => i % 3 === 0).forEach(k => shelf.push(k)));
-  $('#fridgeShelf').innerHTML = shelf.slice(0, 26).map((k, i) => `<img src="${IMG[k]}" alt="" style="animation-delay:${i * 0.02}s">`).join('');
-
-  const lines = [];
-  ['strength', 'recovery', 'glow'].forEach(k => {
-    if (cart[k]) lines.push(`<li><img src="${IMG[k]}" alt=""><span class="ln-name">${NAME[k]}<small>12 × 330 mL</small></span>
-      <span class="qty"><button data-dec="${k}" aria-label="Remove one">−</button>${cart[k]}<button data-inc="${k}" aria-label="Add one">+</button></span>
-      <span class="ln-price">${peso(cart[k] * PRICE)}</span></li>`);
-  });
-  cart.mixed.forEach((m, i) => {
-    const c = { strength: 0, recovery: 0, glow: 0 }; m.forEach(k => c[k]++);
-    lines.push(`<li><img src="${IMG[m[0]]}" alt=""><span class="ln-name">Mixed 12-pack<small>${c.strength} Strength · ${c.recovery} Recovery · ${c.glow} Glow</small></span>
-      <span class="qty"><button data-rmmix="${i}" aria-label="Remove">−</button>1</span><span class="ln-price">${peso(PRICE)}</span></li>`);
-  });
-  $('#lines').innerHTML = lines.join('');
-
-  // mix builder
-  $('#mixGrid').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="slot">${mix[i] ? `<img src="${IMG[mix[i]]}" alt="${NAME[mix[i]]}" data-slot="${i}" title="Remove">` : ''}</div>`).join('');
-  $('#mixCount').textContent = `${mix.length} / 12`;
-  $('#mixAdd').disabled = mix.length < 12;
+function setTab(tab) {
+  $$('[data-shoptab]').forEach(b => b.classList.toggle('is-on', b.dataset.shoptab === tab));
+  $$('[data-pane]').forEach(p => p.classList.toggle('is-on', p.dataset.pane === tab));
 }
+function setMode(mode, flav) {
+  draft.mode = mode;
+  if (flav) draft.flav = flav;
+  draft.cans = mode === 'random' ? randomCans() : mode === 'same' ? Array(PACK_SIZE).fill(draft.flav) : [];
+  render();
+}
+
+function render() {
+  const singles = FLAVS.reduce((n, k) => n + cart.singles[k], 0);
+  const cans = singles + cart.packs.length * PACK_SIZE;
+  const total = singles * SINGLE + cart.packs.length * PACK;
+  $('#cartCount').textContent = cans;
+  $('#fridgeCount').textContent = cans + (cans === 1 ? ' can' : ' cans');
+  $('#total').textContent = peso(total);
+  $('#checkout').disabled = cans === 0;
+
+  // fridge shelf
+  const shelf = [];
+  FLAVS.forEach(k => { for (let i = 0; i < cart.singles[k]; i++) shelf.push(k); });
+  cart.packs.forEach(p => shelf.push(...p.cans));
+  $('#fridgeShelf').innerHTML = shelf.slice(0, 34).map(k => `<img src="${IMG[k]}" alt="">`).join('');
+
+  // single cans
+  FLAVS.forEach(k => ($(`[data-single-qty="${k}"]`).textContent = cart.singles[k]));
+
+  // 8-pack builder
+  $$('[data-packmode]').forEach(b => b.classList.toggle('is-on', b.dataset.packmode === draft.mode));
+  $('#slots').innerHTML = Array.from({ length: PACK_SIZE }, (_, i) => {
+    const k = draft.cans[i];
+    return `<div class="slot${k ? '' : ' is-empty'}">${k ? `<img src="${IMG[k]}" alt="${NAME[k]}"${draft.mode === 'custom' ? ` data-slot="${i}" title="Tap to take it out"` : ''}>` : '<span>+</span>'}</div>`;
+  }).join('');
+  $('#picks').hidden = draft.mode === 'random';
+  $$('[data-pick]').forEach(b => b.classList.toggle('is-on', draft.mode === 'same' && b.dataset.pick === draft.flav));
+  $('#packHint').textContent = {
+    random: 'A surprise mix of Strength, Recovery and Glow.',
+    same: 'Pick one flavour for all 8 cans.',
+    custom: `Tap a flavour to fill a slot · ${draft.cans.length} / 8`,
+  }[draft.mode];
+  $('#packAlt').textContent = draft.mode === 'random' ? 'Shuffle' : draft.mode === 'custom' ? 'Clear' : '';
+  $('#packAlt').hidden = draft.mode === 'same';
+  $('#packAdd').disabled = draft.cans.length < PACK_SIZE;
+
+  // basket: one compact line per item
+  const lines = [];
+  FLAVS.forEach(k => cart.singles[k] && lines.push(`<li><img src="${IMG[k]}" alt=""><p>${NAME[k]}<small>Single can</small></p>
+    <div class="qty qty--sm"><button data-single-dec="${k}" aria-label="One less">−</button><b>${cart.singles[k]}</b><button data-single-inc="${k}" aria-label="One more">+</button></div>
+    <span class="ln-price">${peso(cart.singles[k] * SINGLE)}</span></li>`));
+  const groups = new Map();
+  cart.packs.forEach(p => { const key = packKey(p); groups.set(key, [...(groups.get(key) || []), p]); });
+  groups.forEach((ps, key) => {
+    const [title, sub] = packLabel(ps[0]);
+    const img = ps[0].mode === 'random' ? 'assets/can-strength-front.webp' : IMG[ps[0].cans[0]];
+    lines.push(`<li><img src="${img}" alt=""><p>${title}<small>${sub}</small></p>
+      <div class="qty qty--sm"><button data-pack-dec="${key}" aria-label="One less">−</button><b>${ps.length}</b><button data-pack-inc="${key}" aria-label="One more">+</button></div>
+      <span class="ln-price">${peso(ps.length * PACK)}</span></li>`);
+  });
+  $('#basket').innerHTML = lines.join('') || '<li class="basket__empty">Nothing in your fridge yet.</li>';
+}
+
 function bump() { const c = $('#cartCount'); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 300); }
-function openFridge() {
-  $('#cheers').hidden = true; $('#drawerFoot').hidden = false; $('#drawerBody').hidden = false;
+function openFridge(tab, mode) {
+  $('#cheers').hidden = true;
+  if (tab) setTab(tab);
+  if (mode) setMode(mode); else render();
   drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false'); lenis.stop();
 }
 function closeFridge() { drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); lenis.start(); }
@@ -475,29 +519,43 @@ function closeFridge() { drawer.classList.remove('is-open'); drawer.setAttribute
 document.addEventListener('click', e => {
   const t = e.target.closest('button, [data-slot], [data-close-fridge]');
   if (!t) return;
-  if (t.matches('[data-open-fridge]')) { render(); openFridge(); }
-  else if (t.matches('[data-close-fridge]')) closeFridge();
-  else if (t.dataset.add) { cart[t.dataset.add]++; render(); bump(); openFridge(); }
-  else if (t.dataset.inc) { cart[t.dataset.inc]++; render(); bump(); }
-  else if (t.dataset.dec) { cart[t.dataset.dec] = Math.max(0, cart[t.dataset.dec] - 1); render(); }
-  else if (t.dataset.rmmix) { cart.mixed.splice(+t.dataset.rmmix, 1); render(); }
-  else if (t.dataset.mix) { if (mix.length < 12) { mix.push(t.dataset.mix); render(); } }
-  else if (t.dataset.slot) { mix.splice(+t.dataset.slot, 1); render(); }
+  const d = t.dataset;
+  if (d.openFridge !== undefined) openFridge(d.tab, d.mode);
+  else if (d.closeFridge !== undefined) closeFridge();
+  else if (d.add) { cart.packs.push({ mode: 'same', cans: Array(PACK_SIZE).fill(d.add) }); draft.flav = d.add; bump(); openFridge('pack', 'same'); }
+  else if (d.addSingle) { cart.singles[d.addSingle]++; bump(); openFridge('single'); }
+  else if (d.shoptab) setTab(d.shoptab);
+  else if (d.packmode) setMode(d.packmode);
+  else if (d.singleInc) { cart.singles[d.singleInc]++; bump(); render(); }
+  else if (d.singleDec) { cart.singles[d.singleDec] = Math.max(0, cart.singles[d.singleDec] - 1); render(); }
+  else if (d.pick) {
+    if (draft.mode === 'same') setMode('same', d.pick);
+    else if (draft.cans.length < PACK_SIZE) { draft.cans.push(d.pick); render(); }
+  }
+  else if (d.slot !== undefined) { draft.cans.splice(+d.slot, 1); render(); }
+  else if (d.packInc) {
+    const p = cart.packs.find(x => packKey(x) === d.packInc);
+    cart.packs.push(p.mode === 'random' ? { mode: 'random', cans: randomCans() } : { mode: p.mode, cans: [...p.cans] }); bump(); render();
+  }
+  else if (d.packDec) { const i = cart.packs.map(packKey).lastIndexOf(d.packDec); if (i > -1) cart.packs.splice(i, 1); render(); }
 });
-$('#mixRandom').addEventListener('click', () => { const k = Object.keys(IMG); while (mix.length < 12) mix.push(k[Math.random() * 3 | 0]); render(); });
-$('#mixClear').addEventListener('click', () => { mix = []; render(); });
-$('#mixAdd').addEventListener('click', () => { cart.mixed.push(mix); mix = []; render(); bump(); });
+$('#packAlt').addEventListener('click', () => setMode(draft.mode));
+$('#packAdd').addEventListener('click', () => {
+  cart.packs.push({ mode: draft.mode, cans: [...draft.cans] }); bump();
+  if (draft.mode !== 'same') setMode(draft.mode); else render();
+});
 $('#checkout').addEventListener('click', () => {
-  const n = packs();
+  const singles = FLAVS.reduce((n, k) => n + cart.singles[k], 0);
+  const cans = singles + cart.packs.length * PACK_SIZE, total = singles * SINGLE + cart.packs.length * PACK;
   const id = 'VC-' + new Date().getFullYear().toString().slice(2) + '12-' + (1000 + Math.random() * 9000 | 0);
-  $('#cheersText').textContent = `Order ${id} is in. ${n * 12} cans · ${peso(n * PRICE)}.`;
-  cart.strength = cart.recovery = cart.glow = 0; cart.mixed = []; render();
-  $('#drawerBody').hidden = true; $('#drawerFoot').hidden = true; $('#cheers').hidden = false;
+  $('#cheersText').textContent = `Order ${id} is in. ${cans} ${cans === 1 ? 'can' : 'cans'} · ${peso(total)}.`;
+  FLAVS.forEach(k => (cart.singles[k] = 0)); cart.packs = []; render();
+  $('#cheers').hidden = false;
   gsap.from('.cheers > *', { y: 30, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'power3.out' });
   gsap.from('.cheers__cans img', { y: 120, rotation: i => (i - 1) * 25, stagger: 0.08, duration: 0.9, ease: 'back.out(1.6)' });
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFridge(); });
-render();
+setMode('random');
 
 /* =========================================================
    BOOT

@@ -83,8 +83,8 @@
       <p class="copy">Your favorite cola, enriched with <b>8 B-complex vitamins</b> and electrolytes. Energy from what's inside, not from caffeine.</p>
     </div>
     <div class="cta-block cta-block--hero" id="heroCta">
-      <p class="cta-block__note">Launch week · ₱599 per 12-pack</p>
-      <button class="cta" data-open-fridge>Grab a 12-pack <span class="cta__arrow">→</span></button>
+      <p class="cta-block__note">Single can ₱55 · 8-pack ₱399</p>
+      <button class="cta" data-open-fridge data-tab="pack">Grab an 8-pack <span class="cta__arrow">→</span></button>
     </div>
     <div class="scroll-cue" id="scrollCue"><span></span>Scroll to dive in</div>
 
@@ -124,8 +124,8 @@
       </dl>
       <p class="copy flv__copy">The original Vi+Cola. B-complex for steady energy and electrolytes for hydration, with less fizz so it goes down easy before you train.</p>
       <div class="cta-block">
-        <p class="cta-block__note">12 cans · ₱599</p>
-        <button class="cta" data-add="strength">Add Strength 12-pack <span class="cta__arrow">+</span></button>
+        <p class="cta-block__note">8 cans · ₱399</p>
+        <button class="cta" data-add="strength">Add Strength 8-pack <span class="cta__arrow">+</span></button>
       </div>
     </div>
 
@@ -143,8 +143,8 @@
       </dl>
       <p class="copy flv__copy">Magnesium glycinate is well absorbed and easy on the stomach. It supports relaxed muscles and better sleep after every workout.</p>
       <div class="cta-block">
-        <p class="cta-block__note">12 cans · ₱599</p>
-        <button class="cta" data-add="recovery">Add Recovery 12-pack <span class="cta__arrow">+</span></button>
+        <p class="cta-block__note">8 cans · ₱399</p>
+        <button class="cta" data-add="recovery">Add Recovery 8-pack <span class="cta__arrow">+</span></button>
       </div>
     </div>
 
@@ -162,8 +162,8 @@
       </dl>
       <p class="copy flv__copy">Collagen keeps connective tissue strong, and we make less of it as we age. No caffeine, so you can drink Glow any time of day.</p>
       <div class="cta-block">
-        <p class="cta-block__note">12 cans · ₱599</p>
-        <button class="cta" data-add="glow">Add Glow 12-pack <span class="cta__arrow">+</span></button>
+        <p class="cta-block__note">8 cans · ₱399</p>
+        <button class="cta" data-add="glow">Add Glow 8-pack <span class="cta__arrow">+</span></button>
       </div>
     </div>
 
@@ -205,7 +205,7 @@
           <p class="moment__time">Before · Pre-workout</p>
           <h3>Fuel the<br>first rep.</h3>
           <p class="copy">Steady B-complex energy for warm-ups, sprints and your first sets. No caffeine jitters before you train.</p>
-          <button class="cta cta--sm" data-add="strength">Add Strength <span class="cta__arrow">+</span></button>
+          <button class="cta cta--sm" data-add-single="strength">Add a can <span class="cta__arrow">+</span></button>
         </div>
       </article>
       <article class="moment moment--recovery">
@@ -214,7 +214,7 @@
           <p class="moment__time">After · Post-workout</p>
           <h3>Leg day's<br>best friend.</h3>
           <p class="copy">Magnesium glycinate for calm muscles and deeper sleep, so tomorrow's session starts fresh.</p>
-          <button class="cta cta--sm" data-add="recovery">Add Recovery <span class="cta__arrow">+</span></button>
+          <button class="cta cta--sm" data-add-single="recovery">Add a can <span class="cta__arrow">+</span></button>
         </div>
       </article>
       <article class="moment moment--glow">
@@ -223,7 +223,7 @@
           <p class="moment__time">Anytime · Every day</p>
           <h3>Glow,<br>any time.</h3>
           <p class="copy">Collagen for joints and skin, with no caffeine. Morning, desk, court or couch: drink it whenever.</p>
-          <button class="cta cta--sm" data-add="glow">Add Glow <span class="cta__arrow">+</span></button>
+          <button class="cta cta--sm" data-add-single="glow">Add a can <span class="cta__arrow">+</span></button>
         </div>
       </article>
     </div>
@@ -259,8 +259,8 @@
   </div>
   <div class="final__text">
     <h2 class="attract attract--final">Taste the <em>vit</em>ality<br>in every sip.</h2>
-    <p class="copy">Mix Strength, Recovery and Glow in one 12-pack. Also at 7-Eleven, Watsons and Ayala Malls.</p>
-    <button class="cta cta--xl" data-open-fridge data-tab="mix">Build your 12-pack <span class="cta__arrow">→</span></button>
+    <p class="copy">Grab single cans, or an 8-pack: random, one flavour, or your own mix. Also at 7-Eleven, Watsons and Ayala Malls.</p>
+    <button class="cta cta--xl" data-open-fridge data-tab="pack" data-mode="custom">Build your 8-pack <span class="cta__arrow">→</span></button>
   </div>
 </section>
 
@@ -272,34 +272,58 @@
   <p class="footer__small">A Vi+Cola brand refresh concept · Group 1 · Multimedia Fundamentals. Prices and checkout are a design demo.</p>
 </footer>
 
-<!-- ============ FRIDGE DRAWER ============ -->
+<!-- ============ SHOP DRAWER (fits the screen, no scrolling) ============ -->
 <div class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer__scrim" data-close-fridge></div>
-  <aside class="drawer__panel" role="dialog" aria-label="Your fridge">
+  <aside class="drawer__panel" role="dialog" aria-label="Shop" data-lenis-prevent>
     <div class="drawer__top">
       <h2>Your fridge <small id="fridgeCount">0 cans</small></h2>
       <button class="drawer__x" data-close-fridge aria-label="Close">×</button>
     </div>
+    <div class="fridge" id="fridgeShelf"></div>
 
-    <div class="drawer__body" id="drawerBody">
-      <div class="fridge" id="fridgeShelf"></div>
-      <ul class="lines" id="lines"></ul>
+    <div class="seg" role="tablist">
+      <button class="seg__btn is-on" data-shoptab="single" role="tab">Single cans<small>₱55 each</small></button>
+      <button class="seg__btn" data-shoptab="pack" role="tab">8-Pack<small>₱399 · save ₱41</small></button>
+    </div>
 
-      <div class="mix">
-        <div class="mix__head"><h3>Mix a 12-pack</h3><span id="mixCount">0 / 12</span></div>
-        <div class="mix__grid" id="mixGrid"></div>
-        <div class="mix__pick">
-          <button data-mix="strength"><img src="assets/can-strength-front.webp" alt=""><span>Strength</span></button>
-          <button data-mix="recovery"><img src="assets/can-recovery-front.webp" alt=""><span>Recovery</span></button>
-          <button data-mix="glow"><img src="assets/can-glow-front.webp" alt=""><span>Glow</span></button>
+    <div class="pane is-on" data-pane="single">
+        <div class="row">
+          <img src="assets/can-strength-front.webp" alt="">
+          <p class="row__name">Strength<small>Pre-workout</small></p>
+          <p class="row__price">₱55</p>
+          <div class="qty"><button data-single-dec="strength" aria-label="One less Strength">−</button><b data-single-qty="strength">0</b><button data-single-inc="strength" aria-label="One more Strength">+</button></div>
         </div>
-        <div class="mix__actions">
-          <button class="link" id="mixRandom">Fill the rest at random</button>
-          <button class="link" id="mixClear">Empty</button>
-          <button class="cta cta--sm" id="mixAdd" disabled>Add mixed pack</button>
+        <div class="row">
+          <img src="assets/can-recovery-front.webp" alt="">
+          <p class="row__name">Recovery<small>Post-workout</small></p>
+          <p class="row__price">₱55</p>
+          <div class="qty"><button data-single-dec="recovery" aria-label="One less Recovery">−</button><b data-single-qty="recovery">0</b><button data-single-inc="recovery" aria-label="One more Recovery">+</button></div>
         </div>
+        <div class="row">
+          <img src="assets/can-glow-front.webp" alt="">
+          <p class="row__name">Glow<small>Drink anytime</small></p>
+          <p class="row__price">₱55</p>
+          <div class="qty"><button data-single-dec="glow" aria-label="One less Glow">−</button><b data-single-qty="glow">0</b><button data-single-inc="glow" aria-label="One more Glow">+</button></div>
+        </div>
+    </div>
+
+    <div class="pane" data-pane="pack">
+      <div class="seg seg--sm">
+        <button class="seg__btn is-on" data-packmode="random">Random 8</button>
+        <button class="seg__btn" data-packmode="same">8 of one</button>
+        <button class="seg__btn" data-packmode="custom">Choose your 8</button>
+      </div>
+      <p class="pack__hint" id="packHint"></p>
+      <div class="slots" id="slots"></div>
+      <div class="picks" id="picks"><button data-pick="strength"><img src="assets/can-strength-front.webp" alt=""><span>Strength</span></button><button data-pick="recovery"><img src="assets/can-recovery-front.webp" alt=""><span>Recovery</span></button><button data-pick="glow"><img src="assets/can-glow-front.webp" alt=""><span>Glow</span></button></div>
+      <div class="pack__actions">
+        <button class="link" id="packAlt"></button>
+        <button class="cta cta--sm" id="packAdd">Add 8-pack · ₱399</button>
       </div>
     </div>
+
+    <ul class="basket" id="basket"></ul>
 
     <div class="drawer__foot" id="drawerFoot">
       <div class="total"><span>Total</span><b id="total">₱0</b></div>
@@ -313,7 +337,7 @@
       <h3>Cheers.</h3>
       <p id="cheersText"></p>
       <p class="footer__small">Concept demo. No real order was placed.</p>
-      <button class="cta" data-close-fridge id="cheersBack">Back to the drink</button>
+      <button class="cta" data-close-fridge>Back to the drink</button>
     </div>
   </aside>
 </div>
