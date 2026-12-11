@@ -347,7 +347,7 @@ em{font-style:italic;color:var(--orange)}
 .stage__bg{background:var(--silver)}
 .decor--glowup,.decor--strength{background:radial-gradient(60vw 70vh at 68% 45%,rgba(255,255,255,.95),transparent 62%),radial-gradient(50vw 50vh at 0% 100%,rgba(120,128,140,.35),transparent 70%)}
 .scroll-cue span{background:linear-gradient(currentColor,transparent)}
-.hint{color:var(--silver-ink)}
+.hint{color:#fff} /* sits inside the cola: white */
 .nav__fridge{box-shadow:0 2px 12px rgba(0,0,0,.18)}
 
 /* accents: chrome instead of red */

@@ -314,7 +314,7 @@ tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 5.6);
 tl.addLabel('recovery', 6.3);
 
 flood(7.2, 'glow', { out: '#flvR', bg: '#f9d3da', can: 'g-front', ghost: '#ghostG', panel: '#flvG', decorOff: '#decorRecovery', decorOn: '#decorGlow', ink: '#3d0f1f', needle: -50 });
-tl.to('#hint', { color: '#3d0f1f', duration: 0.01 }, 7.8)
+tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 7.8)
   .addLabel('glow', 8.5)
   .to({}, { duration: 1.1 }, 8.5)
   .addLabel('end');
