@@ -63,10 +63,53 @@ function surfaceY(x, t, phase = 0) {
   const lvl = liq.level * (0.15 + 0.85 * liq.intro);
   const y0 = H * (1 - lvl);
   const A = (9 + velAmp * 9) * liq.amp;
-  return y0 + Math.sin(x * 0.007 + t * 1.3 + phase) * A + Math.sin(x * 0.019 - t * 1.7 + phase * 2) * A * 0.45;
+  return y0 + Math.sin(x * 0.007 + t * 1.3 + phase) * A + Math.sin(x * 0.019 - t * 1.7 + phase * 2) * A * 0.45 + rippleAt(x);
+}
+
+/* SPLASHES: a crater + rings in the surface, and cola drops thrown into the air */
+let drops = [], ripples = [], nowS = 0;
+function rippleAt(x) {
+  let d = 0;
+  for (const r of ripples) {
+    const dt = nowS - r.t, dx = x - r.x, w = 50 + dt * 300;
+    d += r.amp * Math.exp(-dt * 1.7) * Math.cos(dx * 0.045 - dt * 9) * Math.exp(-(dx * dx) / (2 * w * w));
+  }
+  return d;
+}
+function splash(x, power = 1, spread = 70) {
+  if (reduced) return;
+  const y = surfaceY(x, nowS);
+  const n = Math.round((isMobile() ? 34 : 64) * power);
+  for (let i = 0; i < n; i++) {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    drops.push({
+      x: x + side * (spread * 0.25 + Math.random() * spread * 0.75), y: y + 2,
+      vx: side * (0.6 + Math.random() * 4.6) * power, vy: -(5 + Math.random() * 12) * power,
+      r: 1.5 + Math.random() * 4.5,
+    });
+  }
+  ripples.push({ x, t: nowS, amp: 24 * power });
+  liq.amp = Math.max(liq.amp, 1.8);
+}
+function drawDrops() {
+  ripples = ripples.filter(r => nowS - r.t < 2.6);
+  const k = Math.min(gsap.ticker.deltaRatio(60), 3);   // same speed at any frame rate
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i];
+    d.vy += 0.38 * k; d.x += d.vx * k; d.y += d.vy * k;
+    if ((d.vy > 0 && d.y > surfaceY(d.x, nowS) + 3) || d.y > H + 20) { drops.splice(i, 1); continue; }
+    const sp = Math.hypot(d.vx, d.vy);
+    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(d.vy, d.vx));
+    ctx.beginPath(); ctx.ellipse(0, 0, d.r * (1 + sp * 0.07), d.r, 0, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${mixC(1.25, 0.22)},.95)`; ctx.fill();
+    ctx.beginPath(); ctx.arc(d.r * 0.3, -d.r * 0.35, d.r * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fill();
+    ctx.restore();
+  }
 }
 function drawLiquid() {
   const t = (performance.now() - t0) / 1000;
+  nowS = t;
   velAmp *= 0.95;
   liq.amp += (1 - liq.amp) * 0.03;
   ctx.clearRect(0, 0, W, H);
@@ -112,6 +155,7 @@ function drawLiquid() {
     ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill();
   }
+  drawDrops();
 }
 gsap.ticker.add(drawLiquid);
 
@@ -139,7 +183,26 @@ function shakeCan() {
   });
   const r = canShake.getBoundingClientRect();
   burst(r.left + r.width / 2, Math.max(r.top + r.height * 0.5, surfaceY(r.left + r.width / 2, 0) + 30));
+  splash(r.left + r.width / 2, 0.55, r.width * 0.6);
 }
+
+/* water dew: condensation drops on the cold can (masked to the can's shape) */
+const dew = document.createElement('div');
+dew.className = 'can__dew'; dew.setAttribute('aria-hidden', 'true');
+for (let i = 0; i < 80; i++) {
+  const x = 6 + Math.random() * 88, edge = Math.abs(x - 50) / 44;   // smaller toward the curved edges
+  const el = document.createElement('i');
+  el.className = 'dew';
+  Object.assign(el.style, { left: x + '%', top: 15 + Math.random() * 77 + '%', width: (1.2 + Math.random() * 3.4) * (1 - edge * 0.55) + '%', opacity: 0.45 + Math.random() * 0.45 });
+  dew.appendChild(el);
+}
+for (let i = 0; i < 6; i++) {   // a few drops slowly running down
+  const el = document.createElement('i');
+  el.className = 'dew dew--run';
+  Object.assign(el.style, { left: 14 + Math.random() * 72 + '%', top: 16 + Math.random() * 40 + '%', animationDelay: -Math.random() * 9 + 's', animationDuration: 7 + Math.random() * 5 + 's' });
+  dew.appendChild(el);
+}
+canShake.appendChild(dew);
 canShake.addEventListener('click', shakeCan);
 canShake.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shakeCan(); } });
 
@@ -282,8 +345,13 @@ function flood(at, key, opts) {
   // previous things out
   if (opts.out) tl.to(opts.out, { autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, at);
   // can is always in front, so it dives out of view under the flood and comes back up
-  tl.to(can, { y: () => vh() * 0.35, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, at + 0.05)
-    .to(can, { y: 0, autoAlpha: 1, duration: 0.6, ease: 'back.out(1.3)' }, at + 0.75);
+  // hop, plunge into the cola with a splash, then burst back out of it with another splash
+  const canX = () => vw() / 2 + gsap.getProperty(can, 'x');
+  tl.to(can, { y: () => -vh() * 0.06, duration: 0.12, ease: 'power2.out' }, at)
+    .to(can, { y: () => vh() * 0.35, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, at + 0.12)
+    .add(() => splash(canX(), 1.1), at + 0.22)
+    .fromTo(can, { y: () => vh() * 0.35 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: 'back.out(1.6)', immediateRender: false }, at + 0.75)
+    .add(() => splash(canX(), 1.25, 90), at + 0.86);
   // swap the world while the screen is flooded
   tl.to('#stageBg', { backgroundColor: opts.bg, duration: 0.01 }, peak)
     .to('.can__img', { opacity: 0, duration: 0.01 }, peak)
