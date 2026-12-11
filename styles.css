@@ -346,3 +346,10 @@ em{font-style:italic;color:var(--orange)}
 /* athletes card for Strength: silver */
 .moment--strength{background:linear-gradient(160deg,#eef0f3,#b9bfc8);color:var(--silver-ink)}
 .moment--strength h3{color:var(--silver-ink)}
+
+/* flavour switcher: three equal-width buttons regardless of name length */
+.switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.switcher button{width:clamp(84px,7.5vw,104px)}
+
+/* "Scroll to dive in" sits inside the cola: keep it white */
+.scroll-cue{color:#fff;opacity:.9}
