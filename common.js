@@ -30,7 +30,7 @@ $$('a[href^="#"]:not([data-jump])').forEach(a => a.addEventListener('click', e =
    ========================================================= */
 const SINGLE = 55, PACK = 399, PACK_SIZE = 8;
 const FLAVS = ['strength', 'recovery', 'glow'];
-const IMG = { strength: 'assets/can-strength-front.webp', recovery: 'assets/can-recovery-front.webp', glow: 'assets/can-glow-front.webp' };
+const IMG = { strength: 'assets/can-strength-front.webp?v=2', recovery: 'assets/can-recovery-front.webp?v=2', glow: 'assets/can-glow-front.webp?v=2' };
 const NAME = { strength: 'Strength', recovery: 'Recovery', glow: 'Glow' };
 const cart = { singles: { strength: 0, recovery: 0, glow: 0 }, packs: [] };
 // the fridge is remembered between pages
@@ -109,7 +109,7 @@ function render() {
   cart.packs.forEach(p => { const key = packKey(p); groups.set(key, [...(groups.get(key) || []), p]); });
   groups.forEach((ps, key) => {
     const [title, sub] = packLabel(ps[0]);
-    const img = ps[0].mode === 'random' ? 'assets/can-strength-front.webp' : IMG[ps[0].cans[0]];
+    const img = ps[0].mode === 'random' ? 'assets/can-strength-front.webp?v=2' : IMG[ps[0].cans[0]];
     lines.push(`<li><img src="${img}" alt=""><p>${title}<small>${sub}</small></p>
       <div class="qty qty--sm"><button data-pack-dec="${key}" aria-label="One less">−</button><b>${ps.length}</b><button data-pack-inc="${key}" aria-label="One more">+</button></div>
       <span class="ln-price">${peso(ps.length * PACK)}</span></li>`);
