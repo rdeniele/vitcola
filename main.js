@@ -20,13 +20,10 @@ gsap.ticker.lagSmoothing(0);
 /* =========================================================
    LIQUID
    ========================================================= */
-const COLORS = {
-  cola:     { r: 92,  g: 40,  b: 14 },
-  strength: { r: 120, g: 22,  b: 16 },
-  recovery: { r: 14,  g: 128, b: 118 },
-  glow:     { r: 214, g: 70,  b: 112 },
-};
-const liq = { level: 0.3, intro: 0, alpha: 0.62, amp: 1, ...COLORS.strength };
+// every variation is cola inside, so the liquid is always cola; only the scene's mood colour changes
+const COLA = { r: 86, g: 36, b: 12 };
+const COLORS = { cola: COLA, strength: COLA, recovery: COLA, glow: COLA };
+const liq = { level: 0.3, intro: 0, alpha: 0.7, amp: 1, ...COLA };
 const canvas = $('#liquid');
 const ctx = canvas.getContext('2d');
 let W = 0, H = 0, DPR = 1, bubbles = [];
@@ -230,7 +227,7 @@ function flood(at, key, opts) {
   const peak = at + 0.6;
   tl.to(liq, { level: 1.25, duration: 0.6, ease: 'power2.in' }, at)
     .to(liq, { ...COLORS[key], duration: 0.6, ease: 'none' }, at)
-    .to(liq, { alpha: opts.alpha ?? 0.62, duration: 0.01 }, peak);
+    .to(liq, { alpha: opts.alpha ?? 0.7, duration: 0.01 }, peak);
   // previous things out
   if (opts.out) tl.to(opts.out, { autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, at);
   // can is always in front, so it dives out of view under the flood and comes back up
@@ -264,7 +261,7 @@ tl.to(['#gauge', '#switcher', '#hint'], { autoAlpha: 1, duration: 0.3 }, 3.6)
 flood(5.0, 'recovery', { out: '#flvS', bg: '#08403d', can: 'r-front', ghost: '#ghostR', panel: '#flvR', decorOff: '#decorStrength', decorOn: '#decorRecovery', ink: '#f5f5f2', needle: -55 });
 tl.addLabel('recovery', 6.3);
 
-flood(7.2, 'glow', { out: '#flvR', bg: '#f9d3da', can: 'g-front', ghost: '#ghostG', panel: '#flvG', decorOff: '#decorRecovery', decorOn: '#decorGlow', ink: '#3d0f1f', needle: -50, alpha: 0.78 });
+flood(7.2, 'glow', { out: '#flvR', bg: '#f9d3da', can: 'g-front', ghost: '#ghostG', panel: '#flvG', decorOff: '#decorRecovery', decorOn: '#decorGlow', ink: '#3d0f1f', needle: -50 });
 tl.to('#hint', { color: '#3d0f1f', duration: 0.01 }, 7.8)
   .addLabel('glow', 8.5)
   .to({}, { duration: 1.1 }, 8.5)
