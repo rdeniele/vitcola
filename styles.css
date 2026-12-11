@@ -305,3 +305,44 @@ em{font-style:italic;color:var(--orange)}
   .chip b{grid-row:auto}
   .chip span{font-size:.56rem;line-height:1.15;overflow-wrap:anywhere}
 }
+
+/* =========================================================
+   STRENGTH = SILVER / WHITE (the original)
+   Hero, B-complex and Strength scenes share this light chrome mood.
+   Text that sits inside the cola stays white for contrast.
+   ========================================================= */
+:root{--silver:#dde0e5;--silver-mid:#5c636d;--silver-ink:#16181c;
+  --chrome:linear-gradient(180deg,#3a3f47 0%,#9aa1ab 48%,#2b2f35 52%,#6d747e 100%)}
+.stage__pin{color:var(--silver-ink)}
+.stage__bg{background:var(--silver)}
+.decor--glowup,.decor--strength{background:radial-gradient(60vw 70vh at 68% 45%,rgba(255,255,255,.95),transparent 62%),radial-gradient(50vw 50vh at 0% 100%,rgba(120,128,140,.35),transparent 70%)}
+.scroll-cue span{background:linear-gradient(currentColor,transparent)}
+.hint{color:var(--silver-ink)}
+.nav__fridge{box-shadow:0 2px 12px rgba(0,0,0,.18)}
+
+/* accents: chrome instead of red */
+.scene--hero em,.bx__eight{color:transparent!important;background:var(--chrome);-webkit-background-clip:text;background-clip:text;text-shadow:none!important}
+.scene--hero .dot,.scene--bx .dot,.flv--strength .dot{background:var(--silver-ink);box-shadow:0 0 0 4px rgba(22,24,28,.15)}
+#heroCta .cta,.flv--strength .cta,.moment--strength .cta{background:var(--silver-ink);color:#fff;box-shadow:0 10px 30px -10px rgba(0,0,0,.55)}
+#heroCta .cta .cta__arrow,.flv--strength .cta .cta__arrow,.moment--strength .cta .cta__arrow{background:#fff;color:var(--silver-ink)}
+.cta--ghost{color:var(--silver-ink)}
+.cta--ghost .cta__arrow{background:var(--silver-ink);color:#fff}
+#ghostB,#ghostS{-webkit-text-stroke-color:rgba(22,24,28,.16)}
+
+/* chips & card become frosted white */
+.chip{background:rgba(255,255,255,.6);border-color:rgba(22,24,28,.1);color:var(--silver-ink)}
+.chip b{background:var(--silver-ink)!important;color:#fff!important}
+.flv--strength .flv__line{color:var(--silver-mid)}
+.flv--strength .flv__card{background:rgba(255,255,255,.55);border-color:rgba(22,24,28,.12)}
+.flv--strength .flv__card div{border-color:rgba(22,24,28,.1)}
+
+/* recovery keeps its own white text on deep teal */
+.flv--recovery{color:var(--white)}
+
+/* anything sitting inside the cola is white */
+.scene--hero .copy,.scene--hero .copy b,#heroCta .cta-block__note,.flv--strength .flv__copy,.flv--strength .cta-block__note{color:#fff;opacity:1}
+.scene--hero .copy b{color:#fff}
+
+/* athletes card for Strength: silver */
+.moment--strength{background:linear-gradient(160deg,#eef0f3,#b9bfc8);color:var(--silver-ink)}
+.moment--strength h3{color:var(--silver-ink)}

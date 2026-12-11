@@ -24,7 +24,7 @@ gsap.ticker.lagSmoothing(0);
 const COLA = { r: 86, g: 36, b: 12 };
 // the cola stays cola; each flavour only adds a light tint of its theme colour (mostly near the surface)
 const COLORS = {
-  strength: { tr: 232, tg: 64,  tb: 47 },
+  strength: { tr: 236, tg: 239, tb: 243 },  // silver / white
   recovery: { tr: 33,  tg: 194, tb: 178 },
   glow:     { tr: 232, tg: 69,  tb: 122 },
 };
@@ -302,11 +302,12 @@ function flood(at, key, opts) {
 
 const bxOut = ['#sceneBx', ...chips];
 tl.to(chips, { scale: 0.6, duration: 0.35, ease: 'power2.in' }, 2.8);
-flood(2.8, 'strength', { out: bxOut, bg: '#1b0a09', can: 's-front', ghost: '#ghostS', panel: '#flvS', decorOff: '#decorHero', decorOn: '#decorStrength', ink: '#f5f5f2', needle: -52 });
+flood(2.8, 'strength', { out: bxOut, bg: '#dde0e5', can: 's-front', ghost: '#ghostS', panel: '#flvS', decorOff: '#decorHero', decorOn: '#decorStrength', ink: '#16181c', needle: -52 });
 tl.to(['#gauge', '#switcher', '#hint'], { autoAlpha: 1, duration: 0.3 }, 3.6)
   .addLabel('strength', 4.1);
 
 flood(5.0, 'recovery', { out: '#flvS', bg: '#08403d', can: 'r-front', ghost: '#ghostR', panel: '#flvR', decorOff: '#decorStrength', decorOn: '#decorRecovery', ink: '#f5f5f2', needle: -55 });
+tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 5.6);
 tl.addLabel('recovery', 6.3);
 
 flood(7.2, 'glow', { out: '#flvR', bg: '#f9d3da', can: 'g-front', ghost: '#ghostG', panel: '#flvG', decorOff: '#decorRecovery', decorOn: '#decorGlow', ink: '#3d0f1f', needle: -50 });
