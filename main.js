@@ -471,7 +471,8 @@ function jumpTo(label) {
 }
 $$('[data-jump]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); jumpTo(el.dataset.jump); }));
 $$('a[href^="#"]:not([data-jump])').forEach(a => a.addEventListener('click', e => {
-  const target = $(a.getAttribute('href')); if (!target) return;
+  const href = a.getAttribute('href'); if (href.length < 2) { e.preventDefault(); return; }   // placeholder links (#)
+  const target = $(href); if (!target) return;
   e.preventDefault(); lenis.scrollTo(target, { duration: 1.6 });
 }));
 
@@ -681,3 +682,35 @@ const relayout = () => { clearTimeout(relayoutT); relayoutT = setTimeout(() => {
 window.addEventListener('resize', relayout);
 window.addEventListener('orientationchange', relayout);
 window.addEventListener('resize', () => { initBubbles(); });
+
+
+/* =========================================================
+   CONTENT SECTIONS (about, line-up, product info, reviews, buy, FAQ)
+   ========================================================= */
+// product information: one label, switched per flavour
+const INFO = {
+  strength: { kcal: '110', sugar: '26 g', sodium: '120 mg', potassium: '80 mg', extraName: 'Electrolytes', extra: 'Sodium + potassium', b6b7: '100% · 50%',
+    ingredients: 'Carbonated water, cane sugar, natural cola flavour, caramel colour, citric acid, electrolytes (sodium citrate, potassium chloride), vitamin B-complex (B1, B2, B3, B5, B6, B7, B9, B12).',
+    usage: '30–45 minutes before you train. Best served chilled.',
+    warn: 'No major allergens. Contains sugar, so enjoy as part of a balanced diet. Not recommended for children under 12. If you are pregnant, nursing or on medication, ask your doctor first. Up to 2 cans a day.' },
+  recovery: { kcal: '100', sugar: '23 g', sodium: '140 mg', potassium: '110 mg', extraName: 'Magnesium glycinate', extra: '100 mg', b6b7: '100% · 50%',
+    ingredients: 'Carbonated water, cane sugar, natural cola flavour, caramel colour, citric acid, magnesium glycinate, electrolytes (sodium citrate, potassium chloride), vitamin B-complex (B1, B2, B3, B5, B6, B7, B9, B12).',
+    usage: 'Within an hour after training, or with dinner on heavy days. Best served chilled.',
+    warn: 'No major allergens. Contains sugar, so enjoy as part of a balanced diet. Not recommended for children under 12. If you are pregnant, nursing, on medication or have kidney problems, ask your doctor first. Up to 2 cans a day.' },
+  glow: { kcal: '95', sugar: '21 g', sodium: '100 mg', potassium: '70 mg', extraName: 'Collagen peptides', extra: '2,000 mg', b6b7: '100% · 100%',
+    ingredients: 'Carbonated water, cane sugar, natural cola flavour, caramel colour, citric acid, collagen peptides, electrolytes (sodium citrate, potassium chloride), vitamin B-complex (B1, B2, B3, B5, B6, B7, B9, B12).',
+    usage: 'Any time of day, even at night: there is no caffeine. Best served chilled.',
+    warn: 'Contains collagen peptides: check the label if you avoid fish or bovine products. Contains sugar, so enjoy as part of a balanced diet. Not recommended for children under 12. If you are pregnant, nursing or on medication, ask your doctor first. Up to 2 cans a day.' },
+};
+function showInfo(key) {
+  $$('.info__tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.info === key)));
+  $('#info').dataset.flav = key;
+  Object.entries(INFO[key]).forEach(([k, v]) => $$(`#info [data-n="${k}"]`).forEach(el => (el.textContent = v)));
+}
+$$('.info__tabs button').forEach(b => b.addEventListener('click', () => showInfo(b.dataset.info)));
+showInfo('strength');
+
+// gentle fade-up for the content sections, same feel as the numbers section
+if (!reduced) {
+  $$('[data-reveal]').forEach(el => gsap.from(el, { y: 50, autoAlpha: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+}
