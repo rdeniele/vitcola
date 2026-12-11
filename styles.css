@@ -100,7 +100,7 @@ em{font-style:italic;color:var(--orange)}
 .scene{position:absolute;left:var(--pad);top:15vh;z-index:6}
 .scene--hero .attract .line{display:block;overflow:hidden;padding-right:.1em}
 .scene--hero .attract .line>span{display:inline-block}
-.scene--hero .copy{margin-top:1.6rem}
+.scene--hero .copy{margin-top:4.2rem}
 .scroll-cue{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);z-index:6;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:.75}
 .scroll-cue span{width:1px;height:44px;background:linear-gradient(var(--white),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
@@ -266,12 +266,13 @@ em{font-style:italic;color:var(--orange)}
   .attract{font-size:clamp(2.6rem,13vw,5rem)}
   .scene{top:12vh;right:var(--pad)}
   .scene--hero .copy{display:none}
-  .can{height:40vh;top:56%}
+  .can{height:var(--can-h,40vh);top:var(--can-top,56%)}
+  .scene--bx .cta{display:none}
   .scene--bx{max-width:none}
   .bx__eight{font-size:30vw}
   .attract--bx{font-size:7vw}
   .scene--bx .copy{display:none}
-  .chip{width:28vw;padding:.4rem .45rem;column-gap:.35rem}
+  .chip{padding:.4rem .45rem;column-gap:.35rem}
   .chip i{display:none}
   .chip b{font-size:1rem}
   .chip span{font-size:.6rem}
@@ -297,4 +298,10 @@ em{font-style:italic;color:var(--orange)}
 }
 @media (prefers-reduced-motion:reduce){
   .can__bob,.scroll-cue span{animation:none}
+}
+/* narrow phones: stack each vitamin chip (badge over name) so it fits beside the can */
+@media (max-width:520px){
+  .chip{grid-template-columns:1fr;justify-items:center;text-align:center;row-gap:.25rem;padding:.4rem .3rem}
+  .chip b{grid-row:auto}
+  .chip span{font-size:.56rem;line-height:1.15;overflow-wrap:anywhere}
 }

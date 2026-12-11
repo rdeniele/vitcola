@@ -172,12 +172,31 @@ gsap.set('#needle', { rotation: -90, svgOrigin: '60 62' });
 function chipPos(i) {
   const col = i < 4 ? 0 : 1, row = i % 4;
   if (isMobile()) {
-    const cx = vw() / 2;
-    return { x: col ? vw() * 0.85 : vw() * 0.15, y: vh() * (0.42 + row * 0.11), cx, cy: vh() * 0.56 };
+    const cx = vw() / 2, { cy, h, colL, colR } = compact;
+    return { x: col ? colR : colL, y: cy + (row - 1.5) * (h / 4), cx, cy };
   }
   const cx = vw() / 2 + X.bx(), cy = vh() * 0.5;
   const x = cx + canW() / 2 + GAP() + chipW() / 2 + col * (chipW() + GAP());
   return { x, y: cy + (row - 1.5) * Math.min(vh() * 0.16, 130), cx, cy };
+}
+
+/* tablet & phone: the can gets exactly the free space between the top text and the bottom buttons,
+   and the vitamin chips fit in the columns beside it, so nothing ever covers the product */
+const compact = { cy: 0, h: 0, colL: 0, colR: 0 };
+function compactLayout() {
+  chips.forEach(c => (c.style.width = ''));
+  if (!isMobile()) { can.style.setProperty('--can-h', ''); can.style.setProperty('--can-top', ''); return; }
+  const gap = 16, boxes = sel => $$(sel).map(layoutBox).filter(Boolean);
+  const T = Math.max(...boxes('#sceneHero h1, .bx__head, #sceneBx .kicker, .flv__head').map(b => b.bottom)) + gap;
+  const B = Math.min(...boxes('#heroCta, .flv .cta-block, #switcher').map(b => b.top)) - gap;
+  const h = gsap.utils.clamp(140, vh() * 0.52, B - T);
+  const cy = (T + B) / 2;
+  can.style.setProperty('--can-h', h + 'px');
+  can.style.setProperty('--can-top', cy + 'px');
+  const cw = h * 341 / 900, pad = padPx();
+  const colW = Math.max(68, vw() / 2 - cw / 2 - gap - pad);
+  chips.forEach(c => (c.style.width = colW + 'px'));
+  Object.assign(compact, { cy, h, colL: pad + colW / 2, colR: vw() - pad - colW / 2 });
 }
 
 /* shrink a headline until its right edge clears the can */
@@ -196,7 +215,30 @@ function fitAll() {
   fitRight([$('#bxEight'), $('.attract--bx')], canLeft('bx'));
   $$('.flv').forEach(f => { fitRight([$('.attract--flv', f)], canLeft('flv')); fitRight([$('.flv__line', f)], canLeft('flv')); });
 }
-ScrollTrigger.addEventListener('refreshInit', fitAll);
+ScrollTrigger.addEventListener('refreshInit', () => { compactLayout(); fitAll(); });
+
+/* waterline per scene: it always sits in a gap between text blocks, never through text.
+   "above" = text that stays dry, "below" = text that sits inside the cola. */
+function layoutBox(el) {
+  if (!el || !el.offsetParent || getComputedStyle(el).display === 'none') return null;
+  let top = 0, e = el;
+  while (e && e !== stagePin) { top += e.offsetTop; e = e.offsetParent; }
+  return { top, bottom: top + el.offsetHeight };
+}
+function waterLevel(above, below, extraAbove = 0) {
+  const H = vh();
+  const a = Math.max(extraAbove, ...above.map(layoutBox).filter(Boolean).map(b => b.bottom));
+  const bs = below.map(layoutBox).filter(Boolean).map(b => b.top);
+  const y = bs.length ? (a + Math.min(...bs)) / 2 : a + 44;
+  return 1 - gsap.utils.clamp(H * 0.3, H * 0.88, y) / H;
+}
+const LV = {
+  hero: () => waterLevel([$('#sceneHero h1')], [$('#sceneHero .copy'), $('#heroCta')]),
+  bx:   () => waterLevel([$('.bx__head'), $('#sceneBx .copy'), $('#sceneBx .cta')], [],
+                         Math.max(...chips.map((c, i) => chipPos(i).y + c.offsetHeight / 2))),
+  flv:  () => Math.min(...['#flvS', '#flvR', '#flvG'].map(p =>
+                 waterLevel([$(p + ' .flv__head'), $(p + ' .flv__card')], [$(p + ' .flv__copy'), $(p + ' .cta-block')]))),
+};
 chips.forEach((c, i) => gsap.set(c, { xPercent: -50, yPercent: -50, x: () => chipPos(i).cx, y: () => chipPos(i).cy, scale: 0.2 }));
 
 const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
@@ -212,7 +254,7 @@ tl.addLabel('hero', 0)
   .to('[data-can="s-front"]', { opacity: 0, duration: 0.15 }, 0.45)
   .fromTo(canShake, { scaleX: 1 }, { scaleX: 0.82, duration: 0.15, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.35)
   .to('[data-can="s-side"]', { opacity: 1, duration: 0.15 }, 0.45)
-  .to(liq, { level: 0.36, duration: 1 }, 0)
+  .fromTo(liq, { level: () => LV.hero() }, { level: () => LV.bx(), duration: 1 }, 0)
   // ghost + bx copy
   .fromTo('#ghostB', { autoAlpha: 0, xPercent: -40 }, { autoAlpha: 1, xPercent: -50, duration: 1 }, 0.2)
   .to('#ghostB', { xPercent: -62, duration: 2, ease: 'none' }, 1.2)
@@ -243,7 +285,7 @@ function flood(at, key, opts) {
     .to(opts.decorOn, { autoAlpha: 1, duration: 0.01 }, peak)
     .to('#gauge', { color: opts.ink, duration: 0.01 }, peak)
     // drain
-    .to(liq, { level: 0.3, duration: 0.6, ease: 'power2.out' }, peak)
+    .to(liq, { level: () => LV.flv(), duration: 0.6, ease: 'power2.out' }, peak)
     .fromTo(opts.ghost, { autoAlpha: 0, xPercent: -30 }, { autoAlpha: 1, xPercent: -50, duration: 0.7, ease: 'power2.out' }, peak + 0.1)
     .to(opts.ghost, { xPercent: -64, duration: 1.2, ease: 'none' }, peak + 0.8)
     .fromTo(opts.panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, peak + 0.2)
@@ -454,7 +496,7 @@ render();
    BOOT
    ========================================================= */
 Promise.all([document.fonts.ready, ...$$('.can__img').map(i => i.decode().catch(() => {}))]).then(() => {
-  fitAll();
+  compactLayout(); fitAll();
   ScrollTrigger.refresh();
   intro();
 });
