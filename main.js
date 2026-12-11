@@ -25,12 +25,13 @@ gsap.ticker.lagSmoothing(0);
 const COLA = { r: 86, g: 36, b: 12 };
 // the cola stays cola; each flavour only adds a light tint of its theme colour (mostly near the surface)
 const COLORS = {
-  strength: { tr: 190, tg: 197, tb: 207 },  // steel silver
-  recovery: { tr: 33,  tg: 194, tb: 178 },
-  glow:     { tr: 232, tg: 69,  tb: 122 },
+  // w = how strongly the flavour colour takes over the cola (glow is the reference mix)
+  strength: { tr: 247, tg: 135, tb: 30,  w: 1.3 },   // vitamin orange, a bit stronger
+  recovery: { tr: 28,  tg: 200, tb: 190, w: 1.75 },  // blue-green dominant, a hint of cola
+  glow:     { tr: 232, tg: 69,  tb: 122, w: 1 },
 };
 const liq = { level: 0.3, intro: 1, alpha: 0.7, amp: 1, ...COLA, ...COLORS.strength };
-const mixC = (k, amt) => [liq.r * k + (liq.tr - liq.r * k) * amt, liq.g * k + (liq.tg - liq.g * k) * amt, liq.b * k + (liq.tb - liq.b * k) * amt].map(v => Math.max(0, Math.min(255, v)) | 0).join(',');
+const mixC = (k, a0) => { const amt = Math.min(0.92, a0 * (liq.w ?? 1)); return [liq.r * k + (liq.tr - liq.r * k) * amt, liq.g * k + (liq.tg - liq.g * k) * amt, liq.b * k + (liq.tb - liq.b * k) * amt].map(v => Math.max(0, Math.min(255, v)) | 0).join(','); };
 const canvas = $('#liquid');
 const ctx = canvas.getContext('2d');
 let W = 0, H = 0, DPR = 1, bubbles = [];
