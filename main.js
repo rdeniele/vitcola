@@ -379,18 +379,17 @@ function flood(at, key, opts) {
 
 const bxOut = ['#sceneBx', ...chips];
 tl.to(chips, { scale: 0.6, duration: 0.35, ease: 'power2.in' }, 2.8);
-flood(2.8, 'strength', { out: bxOut, bg: '#0b0b0d', can: 's-front', ghost: '#ghostS', panel: '#flvS', decorOff: '#decorHero', decorOn: '#decorStrength', ink: '#f5f5f2', needle: -52 });
-tl.to(['#gauge', '#switcher', '#hint'], { autoAlpha: 1, duration: 0.3 }, 3.6)
-  .addLabel('strength', 4.1);
+// Strength (the original) is already showcased by the opening and B-complex,
+// so B-complex floods straight into Recovery, then Glow.
+flood(2.8, 'recovery', { out: bxOut, bg: '#08403d', can: 'r-front', ghost: '#ghostR', panel: '#flvR', decorOff: '#decorHero', decorOn: '#decorRecovery', ink: '#f5f5f2', needle: -55 });
+tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 3.4)
+  .to(['#gauge', '#switcher', '#hint'], { autoAlpha: 1, duration: 0.3 }, 3.6)
+  .addLabel('recovery', 4.1);
 
-flood(5.0, 'recovery', { out: '#flvS', bg: '#08403d', can: 'r-front', ghost: '#ghostR', panel: '#flvR', decorOff: '#decorStrength', decorOn: '#decorRecovery', ink: '#f5f5f2', needle: -55 });
-tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 5.6);
-tl.addLabel('recovery', 6.3);
-
-flood(7.2, 'glow', { out: '#flvR', bg: '#f9d3da', can: 'g-front', ghost: '#ghostG', panel: '#flvG', decorOff: '#decorRecovery', decorOn: '#decorGlow', ink: '#3d0f1f', needle: -50 });
-tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 7.8)
-  .addLabel('glow', 8.5)
-  .to({}, { duration: 1.1 }, 8.5)
+flood(5.0, 'glow', { out: '#flvR', bg: '#f9d3da', can: 'g-front', ghost: '#ghostG', panel: '#flvG', decorOff: '#decorRecovery', decorOn: '#decorGlow', ink: '#3d0f1f', needle: -50 });
+tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 5.6)
+  .addLabel('glow', 6.3)
+  .to({}, { duration: 1.1 }, 6.3)
   .addLabel('end');
 
 /* OPENING, one detail per scroll:
@@ -430,13 +429,13 @@ const stageST = ScrollTrigger.create({
   trigger: '#stage',
   pin: '.stage__pin',
   start: 'top top',
-  end: () => '+=' + vh() * 13.5,
+  end: () => '+=' + vh() * 11.3,
   scrub: reduced ? true : 0.8,
   animation: tl,
   invalidateOnRefresh: true,
   onUpdate: self => {
     const time = self.progress * tl.duration() - HERO_STEPS;
-    const active = time < 5.6 ? 'strength' : time < 7.8 ? 'recovery' : 'glow';
+    const active = time < 3.4 ? 'heroCta' : time < 5.6 ? 'recovery' : 'glow';
     $$('#switcher button').forEach(b => b.classList.toggle('is-active', b.dataset.jump === active));
   },
 });
@@ -463,7 +462,7 @@ if (!reduced) lenis.on('scroll', () => {
 
 /* jump links (nav, switcher, CTAs) */
 function jumpTo(label) {
-  const labels = ['intro', 'hero', 'heroThrough', 'heroRep', 'heroCopy', 'heroCta', 'bcomplex', 'strength', 'recovery', 'glow'];
+  const labels = ['intro', 'hero', 'heroThrough', 'heroRep', 'heroCopy', 'heroCta', 'bcomplex', 'recovery', 'glow'];
   if (labels.includes(label)) {
     const p = tl.labels[label] / tl.duration();
     jumping = true;
