@@ -572,3 +572,53 @@ html,body{overflow-x:clip}
 .team__grid b{font-weight:800;line-height:1.25;font-size:.98rem}
 @media (max-width:1100px){.team__grid{grid-template-columns:1fr 1fr}}
 @media (max-width:480px){.team__grid{grid-template-columns:1fr}}
+
+
+/* athletes cards: our own can art instead of the posters */
+.moment__art{position:relative;height:72vh;aspect-ratio:4/5;overflow:hidden;isolation:isolate}
+.moment--strength .moment__art{background:radial-gradient(70% 55% at 50% 55%,rgba(247,135,30,.45),transparent 70%),linear-gradient(170deg,#2a2b30,#0b0b0d)}
+.moment--recovery .moment__art{background:radial-gradient(70% 55% at 50% 55%,rgba(33,194,178,.55),transparent 70%),linear-gradient(170deg,#11706a,#052a28)}
+.moment--glow .moment__art{background:radial-gradient(70% 55% at 50% 55%,rgba(255,255,255,.8),transparent 70%),linear-gradient(170deg,#f7c3cf,#e8457a)}
+.art__word{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-8deg);z-index:-1;font-weight:900;font-style:italic;font-size:clamp(7rem,15vw,15rem);line-height:.8;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.22);white-space:nowrap}
+.moment--strength .art__word{-webkit-text-stroke-color:rgba(247,135,30,.55)}
+.moment--glow .art__word{-webkit-text-stroke-color:rgba(255,255,255,.7)}
+.art__can{position:absolute;height:78%;width:auto;bottom:9%;filter:drop-shadow(0 30px 34px rgba(0,0,0,.45))}
+.art__can--front{left:50%;transform:translateX(-58%) rotate(4deg);z-index:2}
+.art__can--back{left:50%;height:62%;bottom:15%;transform:translateX(4%) rotate(14deg);opacity:.9;filter:drop-shadow(0 20px 24px rgba(0,0,0,.35)) brightness(.8)}
+.art__bub{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),transparent 60%);z-index:3;animation:artBub 5s ease-in-out infinite}
+.art__bub:nth-of-type(1){width:18px;height:18px;left:14%;top:30%}
+.art__bub:nth-of-type(2){width:10px;height:10px;left:22%;top:58%;animation-delay:-1.5s}
+.art__bub:nth-of-type(3){width:26px;height:26px;right:12%;top:62%;animation-delay:-3s}
+.art__bub:nth-of-type(4){width:12px;height:12px;right:20%;top:44%;animation-delay:-2s}
+@keyframes artBub{50%{transform:translateY(-14px)}}
+.art__sticker{position:absolute;top:7%;right:7%;z-index:4;width:5.6rem;height:5.6rem;border-radius:50%;background:var(--yellow);color:var(--black);display:grid;place-content:center;text-align:center;transform:rotate(12deg);font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+.art__sticker b{font-family:var(--sans);font-size:1.55rem;font-weight:900;font-style:italic;letter-spacing:-.02em;line-height:1}
+.art__tag{position:absolute;left:7%;top:7%;z-index:4;display:flex;flex-direction:column;gap:.15rem;color:var(--white)}
+.moment--glow .art__tag{color:var(--pink-ink)}
+.art__tag span{font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;opacity:.75}
+.art__tag b{font-weight:900;font-style:italic;text-transform:uppercase;font-size:1.6rem;line-height:1}
+@media (max-width:900px), (max-width:1180px) and (max-aspect-ratio:20/23){
+  .moment__art{height:auto;aspect-ratio:auto;min-height:0}
+  .art__word{font-size:7rem}
+  .art__sticker{width:4.4rem;height:4.4rem}
+  .art__sticker b{font-size:1.2rem}
+  .art__tag b{font-size:1.2rem}
+}
+@media (prefers-reduced-motion:reduce){.art__bub{animation:none}}
+/* keep the sticker and tag clear of the cans */
+.art__can{height:70%;bottom:6%}
+.art__can--back{height:56%;bottom:11%}
+@media (max-width:900px), (max-width:1180px) and (max-aspect-ratio:20/23){
+  .art__can--back{display:none}
+  .art__can--front{height:78%;bottom:4%;transform:translateX(-50%) rotate(4deg)}
+  .art__sticker{top:auto;bottom:10%;right:6%}
+  .art__tag{top:9%}
+}
+.art__sticker{width:clamp(4.2rem,9.5vh,5.6rem);height:clamp(4.2rem,9.5vh,5.6rem);top:5%;right:5%}
+.art__sticker b{font-size:clamp(1.15rem,2.6vh,1.55rem)}
+.art__can{height:66%}
+.art__can--back{height:53%}
+@media (max-width:900px), (max-width:1180px) and (max-aspect-ratio:20/23){
+  .art__tag{display:none} /* the card text already names the moment */
+  .art__can--front{height:82%}
+}
