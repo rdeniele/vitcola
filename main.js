@@ -8,7 +8,8 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const vw = () => window.innerWidth;
 const vh = () => window.innerHeight;
-const isMobile = () => window.innerWidth <= 900;
+// phones, and tablets held upright, get the stacked layout
+const isMobile = () => innerWidth <= 900 || (innerWidth <= 1180 && innerHeight > innerWidth * 1.15);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- smooth scroll ---------- */
@@ -171,7 +172,7 @@ const X = {
 function padPx() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || vw() * 0.045; }
 /* where the can's left edge is in each scene: text must stay left of it */
 const canLeft = key => vw() / 2 + X[key]() - canW() / 2 - GAP() * 1.5;
-gsap.set(can, { x: X.hero });
+// (the can's hero position lives in the master timeline so it follows resizes)
 gsap.set('#needle', { rotation: -90, svgOrigin: '60 62' });
 
 // chip layout: desktop = two columns to the RIGHT of the can, mobile = one column each side
@@ -179,7 +180,8 @@ function chipPos(i) {
   const col = i < 4 ? 0 : 1, row = i % 4;
   if (isMobile()) {
     const cx = vw() / 2, { cy, h, colL, colR } = compact;
-    return { x: col ? colR : colL, y: cy + (row - 1.5) * (h / 4), cx, cy };
+    const step = Math.max(h / 4, (chips[0]?.offsetHeight || 0) + 6); // never let chips stack on each other
+    return { x: col ? colR : colL, y: cy + (row - 1.5) * step, cx, cy };
   }
   const cx = vw() / 2 + X.bx(), cy = vh() * 0.5;
   const x = cx + canW() / 2 + GAP() + chipW() / 2 + col * (chipW() + GAP());
@@ -195,7 +197,8 @@ function compactLayout() {
   const gap = 16, boxes = sel => $$(sel).map(layoutBox).filter(Boolean);
   const T = Math.max(...boxes('#sceneHero h1, .bx__head, #sceneBx .kicker, .flv__head').map(b => b.bottom)) + gap;
   const B = Math.min(...boxes('#heroCta, .flv .cta-block, #switcher').map(b => b.top)) - gap;
-  const h = gsap.utils.clamp(140, vh() * 0.52, B - T);
+  // never taller than the free gap, so the can can't reach the CTA or the switcher
+  const h = Math.max(90, Math.min(vh() * 0.52, B - T));
   const cy = (T + B) / 2;
   can.style.setProperty('--can-h', h + 'px');
   can.style.setProperty('--can-top', cy + 'px');
@@ -256,7 +259,7 @@ tl.addLabel('hero', 0)
   .to('#sceneHero .kicker, #sceneHero .copy', { autoAlpha: 0, y: -30, duration: 0.4 }, 0)
   .to('#heroCta, #scrollCue', { autoAlpha: 0, y: 30, duration: 0.4 }, 0)
   // can moves & turns to its feature side
-  .to(can, { x: X.bx, duration: 1 }, 0.1)
+  .fromTo(can, { x: X.hero }, { x: X.bx, duration: 1.1 }, 0) // hero start is re-measured on every resize
   .to('[data-can="s-front"]', { opacity: 0, duration: 0.15 }, 0.45)
   .fromTo(canShake, { scaleX: 1 }, { scaleX: 0.82, duration: 0.15, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.35)
   .to('[data-can="s-side"]', { opacity: 1, duration: 0.15 }, 0.45)
@@ -564,5 +567,14 @@ Promise.all([document.fonts.ready, ...$$('.can__img').map(i => i.decode().catch(
   compactLayout(); fitAll();
   ScrollTrigger.refresh();
   intro();
+  // headline sizes change once the web fonts arrive: measure the layout again then
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
 });
+window.addEventListener('load', () => ScrollTrigger.refresh());
+// after any resize or rotation (e.g. desktop -> phone), wait for the new layout to settle,
+// then re-measure the can's free space and rebuild the scroll animation from it
+let relayoutT;
+const relayout = () => { clearTimeout(relayoutT); relayoutT = setTimeout(() => { compactLayout(); fitAll(); ScrollTrigger.refresh(); }, 250); };
+window.addEventListener('resize', relayout);
+window.addEventListener('orientationchange', relayout);
 window.addEventListener('resize', () => { initBubbles(); });

@@ -291,7 +291,7 @@ em{font-style:italic;color:var(--orange)}
 @media (max-height:760px){.fridge{display:none}}
 
 /* ---------- RESPONSIVE ---------- */
-@media (max-width:900px){
+@media (max-width:900px), (max-width:1180px) and (max-aspect-ratio:20/23){
   .nav__links{display:none}
   .attract{font-size:clamp(2.6rem,13vw,5rem)}
   .scene{top:12vh;right:var(--pad)}
