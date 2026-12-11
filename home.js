@@ -253,7 +253,7 @@ function compactLayout() {
   const cy = (T + B) / 2;
   can.style.setProperty('--can-h', h + 'px');
   can.style.setProperty('--can-top', cy + 'px');
-  const cw = h * 0.424, pad = padPx();
+  const cw = h * 0.3796, pad = padPx();
   const colW = Math.max(68, vw() / 2 - cw / 2 - gap - pad);
   chips.forEach(c => (c.style.width = colW + 'px'));
   Object.assign(compact, { cy, h, colL: pad + colW / 2, colR: vw() - pad - colW / 2 });
