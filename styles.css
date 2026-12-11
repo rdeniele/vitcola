@@ -320,7 +320,7 @@ em{font-style:italic;color:var(--orange)}
   .cta-block{left:var(--pad);right:var(--pad);text-align:center;bottom:calc(2vh + 92px)}
   .flv .cta-block__note{display:none}
   .cta-block--hero{bottom:5vh}
-  .scroll-cue,.hint{display:none}
+  .hint{display:none}
   .switcher{bottom:2vh}
   .athletes__pin{flex-direction:column;align-items:flex-start;justify-content:center;gap:4vh}
   .athletes__intro{width:auto;padding-right:var(--pad)}

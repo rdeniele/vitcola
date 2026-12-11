@@ -25,11 +25,11 @@ gsap.ticker.lagSmoothing(0);
 const COLA = { r: 86, g: 36, b: 12 };
 // the cola stays cola; each flavour only adds a light tint of its theme colour (mostly near the surface)
 const COLORS = {
-  strength: { tr: 236, tg: 239, tb: 243 },  // silver / white
+  strength: { tr: 190, tg: 197, tb: 207 },  // steel silver
   recovery: { tr: 33,  tg: 194, tb: 178 },
   glow:     { tr: 232, tg: 69,  tb: 122 },
 };
-const liq = { level: 0.3, intro: 0, alpha: 0.7, amp: 1, ...COLA, ...COLORS.strength };
+const liq = { level: 0.3, intro: 1, alpha: 0.7, amp: 1, ...COLA, ...COLORS.strength };
 const mixC = (k, amt) => [liq.r * k + (liq.tr - liq.r * k) * amt, liq.g * k + (liq.tg - liq.g * k) * amt, liq.b * k + (liq.tb - liq.b * k) * amt].map(v => Math.max(0, Math.min(255, v)) | 0).join(',');
 const canvas = $('#liquid');
 const ctx = canvas.getContext('2d');
@@ -122,7 +122,7 @@ function drawLiquid() {
   ctx.beginPath(); ctx.moveTo(0, H);
   for (let x = 0; x <= W + step; x += step) ctx.lineTo(x, surfaceY(x, t * 0.8, 2.1) - 14);
   ctx.lineTo(W, H); ctx.closePath();
-  ctx.fillStyle = `rgba(${mixC(0.6, 0.22)},${a * 0.55})`;
+  ctx.fillStyle = `rgba(${mixC(0.7, 0.5)},${a * 0.55})`;   // back wave: mostly flavour colour
   ctx.fill();
 
   // front wave
@@ -131,9 +131,11 @@ function drawLiquid() {
   for (let x = 0; x <= W + step; x += step) { const y = surfaceY(x, t); top = Math.min(top, y); ctx.lineTo(x, y); }
   ctx.lineTo(W, H); ctx.closePath();
   const grd = ctx.createLinearGradient(0, Math.max(top, 0), 0, H);
-  grd.addColorStop(0, `rgba(${mixC(1.35, 0.3)},${a})`);
-  grd.addColorStop(0.35, `rgba(${mixC(1, 0.12)},${a})`);
-  grd.addColorStop(1, `rgba(${mixC(0.45, 0.06)},${Math.min(1, a + 0.25)})`);
+  // flavour colour at the surface, melting into deep cola below
+  grd.addColorStop(0, `rgba(${mixC(1.2, 0.62)},${a})`);
+  grd.addColorStop(0.22, `rgba(${mixC(1, 0.34)},${a})`);
+  grd.addColorStop(0.55, `rgba(${mixC(0.8, 0.12)},${Math.min(1, a + 0.1)})`);
+  grd.addColorStop(1, `rgba(${mixC(0.45, 0.03)},${Math.min(1, a + 0.25)})`);
   ctx.fillStyle = grd; ctx.fill();
 
   // surface highlight
@@ -390,22 +392,44 @@ tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 7.8)
   .to({}, { duration: 1.1 }, 8.5)
   .addLabel('end');
 
-/* headline steps: "Power" -> scroll -> "Through" -> scroll -> "Every rep." -> then the block moves on together.
-   Everything above moves later by HERO_STEPS to make room for the two reveal steps. */
-const HERO_STEPS = 1.6;
+/* OPENING, one detail per scroll:
+   intro      dark screen, just the can, very big
+   hero       the can settles, the nav, "POWER" and the cola rise in
+   heroThrough  "THROUGH"
+   heroRep      "EVERY REP."
+   heroCopy     the copy
+   heroCta      the price note and the CTA
+   ...then the headline block moves on together into B-complex.
+   Everything built above moves later by HERO_STEPS to make room. */
+const HERO_STEPS = 4.0;
 tl.shiftChildren(HERO_STEPS, true, 0);
-tl.fromTo(heroLines[1], { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 0.2)
-  .fromTo(heroLines[2], { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 1.0)
-  .addLabel('hero', 0)
-  .addLabel('heroThrough', 0.8)
-  .addLabel('heroRep', HERO_STEPS);
+const bigCan = () => Math.min(1.7, (vh() * 0.84) / (can.offsetHeight || 1));   // can fills ~84% of the screen height
+const canHomeY = () => (isMobile() ? compact.cy : vh() / 2);
+const up = { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: 'power3.out' };
+tl.fromTo(can, { scale: bigCan, x: 0, y: () => vh() / 2 - canHomeY() }, { scale: 1, x: X.hero, y: 0, duration: 0.75, ease: 'power2.inOut' }, 0)
+  .fromTo(liq, { level: -0.08 }, { level: () => LV.hero(), duration: 0.7, ease: 'power2.out' }, 0.08)
+  .add(() => splash(vw() / 2 + X.hero(), 0.8, 80), 0.55)
+  .fromTo('.nav > *', { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, stagger: 0.05, duration: 0.4, ease: 'power3.out' }, 0.1)
+  .fromTo('#sceneHero .kicker', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 0.25)
+  .fromTo(heroLines[0], { yPercent: 115, autoAlpha: 1 }, up, 0.3)
+  .to('#scrollCue', { autoAlpha: 0, duration: 0.2 }, 0)
+  .fromTo(heroLines[1], { yPercent: 115 }, up, 1.0)
+  .fromTo(heroLines[2], { yPercent: 115 }, up, 1.8)
+  .fromTo('#sceneHero .copy', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 2.6)
+  .fromTo('#heroCta', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 3.4)
+  .addLabel('intro', 0)
+  .addLabel('hero', 0.8)
+  .addLabel('heroThrough', 1.6)
+  .addLabel('heroRep', 2.4)
+  .addLabel('heroCopy', 3.2)
+  .addLabel('heroCta', HERO_STEPS);
 
 let jumping = false;
 const stageST = ScrollTrigger.create({
   trigger: '#stage',
   pin: '.stage__pin',
   start: 'top top',
-  end: () => '+=' + vh() * 11,
+  end: () => '+=' + vh() * 13.5,
   scrub: reduced ? true : 0.8,
   animation: tl,
   invalidateOnRefresh: true,
@@ -438,7 +462,7 @@ if (!reduced) lenis.on('scroll', () => {
 
 /* jump links (nav, switcher, CTAs) */
 function jumpTo(label) {
-  const labels = ['hero', 'heroThrough', 'heroRep', 'bcomplex', 'strength', 'recovery', 'glow'];
+  const labels = ['intro', 'hero', 'heroThrough', 'heroRep', 'heroCopy', 'heroCta', 'bcomplex', 'strength', 'recovery', 'glow'];
   if (labels.includes(label)) {
     const p = tl.labels[label] / tl.duration();
     jumping = true;
@@ -455,14 +479,12 @@ $$('a[href^="#"]:not([data-jump])').forEach(a => a.addEventListener('click', e =
    INTRO
    ========================================================= */
 function intro() {
-  const t = gsap.timeline({ defaults: { ease: 'power4.out' } });
-  t.from(heroLines[0], { yPercent: 115, duration: 1.2 }, 0.15)   // "Through" and "Every rep." arrive on scroll
-    .from('#sceneHero .kicker, #sceneHero .copy, .nav > *', { autoAlpha: 0, y: 20, stagger: 0.08, duration: 0.9 }, 0.5)
-    .from('#heroCta', { autoAlpha: 0, y: 40, duration: 0.9 }, 0.8)
-    .from('#scrollCue', { autoAlpha: 0, duration: 0.8 }, 1.2)
-    .fromTo(canTilt, { y: vh() * 0.7, rotation: 18 }, { y: 0, rotation: 0, duration: 1.6, ease: 'power3.out' }, 0)
-    .to(liq, { intro: 1, duration: 1.8, ease: 'power2.out' }, 0.1)
-    .add(() => burst(vw() / 2 + X.hero(), vh() * 0.8, 35), 0.9);
+  // load: a dark screen, then the can rises out of the dark, very big. Everything else waits for the scroll.
+  liq.intro = 1;
+  const t = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  t.fromTo(canTilt, { autoAlpha: 0, y: vh() * 0.12, rotation: 8 }, { autoAlpha: 1, y: 0, rotation: 0, duration: 2 }, 0.3)
+    .fromTo('#decorHero', { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.2, ease: 'power2.out' }, 0.6)
+    .fromTo('#scrollCue', { autoAlpha: 0 }, { autoAlpha: 0.75, duration: 0.8 }, 2.0);
 }
 
 /* =========================================================
