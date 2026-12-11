@@ -222,7 +222,7 @@ for (let i = 0; i < 16; i++) {
    STAGE TIMELINE
    ========================================================= */
 const canW = () => can.offsetWidth;
-const chips = $$('.chip');
+const chips = $$('#chips .chip');
 const heroLines = $$('#sceneHero .line > span');
 const GAP = () => Math.max(18, vw() * 0.018);
 const chipW = () => chips[0].offsetWidth;
@@ -269,6 +269,8 @@ function compactLayout() {
   const colW = Math.max(68, vw() / 2 - cw / 2 - gap - pad);
   chips.forEach(c => (c.style.width = colW + 'px'));
   Object.assign(compact, { cy, h, colL: pad + colW / 2, colR: vw() - pad - colW / 2 });
+  // flavour ingredient chips use the same columns beside the can
+  stagePin.style.setProperty('--fc-top', cy - h / 2 + 'px'); stagePin.style.setProperty('--fc-h', h + 'px'); stagePin.style.setProperty('--fc-col', colW + 'px');
 }
 
 /* shrink a headline until its right edge clears the can */
@@ -309,7 +311,7 @@ const LV = {
   bx:   () => waterLevel([$('.bx__head'), $('#sceneBx .copy'), $('#sceneBx .cta')], [],
                          Math.max(...chips.map((c, i) => chipPos(i).y + c.offsetHeight / 2))),
   flv:  () => Math.min(...['#flvS', '#flvR', '#flvG'].map(p =>
-                 waterLevel([$(p + ' .flv__head'), $(p + ' .flv__card')], [$(p + ' .flv__copy'), $(p + ' .cta-block')]))),
+                 waterLevel([$(p + ' .flv__head'), $(p + ' .flv__card'), ...(isMobile() ? [] : [$(p + ' .fchips')])], [$(p + ' .flv__copy'), $(p + ' .cta-block')]))),
 };
 chips.forEach((c, i) => gsap.set(c, { xPercent: -50, yPercent: -50, x: () => chipPos(i).cx, y: () => chipPos(i).cy, scale: 0.2 }));
 
@@ -367,14 +369,14 @@ function flood(at, key, opts) {
     .fromTo(opts.ghost, { autoAlpha: 0, xPercent: -30 }, { autoAlpha: 1, xPercent: -50, duration: 0.7, ease: 'power2.out' }, peak + 0.1)
     .to(opts.ghost, { xPercent: -64, duration: 1.2, ease: 'none' }, peak + 0.8)
     .fromTo(opts.panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, peak + 0.2)
-    .fromTo(`${opts.panel} .flv__head > *`, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.07, duration: 0.45, ease: 'power3.out' }, peak + 0.25)
-    .fromTo(`${opts.panel} .flv__card, ${opts.panel} .flv__copy, ${opts.panel} .cta-block`, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.45, ease: 'power3.out' }, peak + 0.4)
-    .fromTo('#needle', { rotation: -90 }, { rotation: opts.needle, duration: 0.6, ease: 'back.out(2)', svgOrigin: '60 62' }, peak + 0.45);
+    .fromTo(`${opts.panel} .flv__head > *`, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.05, duration: 0.4, ease: 'power3.out' }, peak + 0.2)
+    .fromTo(`${opts.panel} .flv__card, ${opts.panel} .fchip, ${opts.panel} .flv__copy, ${opts.panel} .cta-block`, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.03, duration: 0.24, ease: 'power3.out' }, peak + 0.28) // all in before the scene settles
+    .fromTo('#needle', { rotation: -90 }, { rotation: opts.needle, duration: 0.4, ease: 'back.out(2)', svgOrigin: '60 62' }, peak + 0.3);
 }
 
 const bxOut = ['#sceneBx', ...chips];
 tl.to(chips, { scale: 0.6, duration: 0.35, ease: 'power2.in' }, 2.8);
-flood(2.8, 'strength', { out: bxOut, bg: '#dde0e5', can: 's-front', ghost: '#ghostS', panel: '#flvS', decorOff: '#decorHero', decorOn: '#decorStrength', ink: '#16181c', needle: -52 });
+flood(2.8, 'strength', { out: bxOut, bg: '#0b0b0d', can: 's-front', ghost: '#ghostS', panel: '#flvS', decorOff: '#decorHero', decorOn: '#decorStrength', ink: '#f5f5f2', needle: -52 });
 tl.to(['#gauge', '#switcher', '#hint'], { autoAlpha: 1, duration: 0.3 }, 3.6)
   .addLabel('strength', 4.1);
 
@@ -388,17 +390,27 @@ tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 7.8)
   .to({}, { duration: 1.1 }, 8.5)
   .addLabel('end');
 
+/* headline steps: "Power" -> scroll -> "Through" -> scroll -> "Every rep." -> then the block moves on together.
+   Everything above moves later by HERO_STEPS to make room for the two reveal steps. */
+const HERO_STEPS = 1.6;
+tl.shiftChildren(HERO_STEPS, true, 0);
+tl.fromTo(heroLines[1], { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 0.2)
+  .fromTo(heroLines[2], { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 1.0)
+  .addLabel('hero', 0)
+  .addLabel('heroThrough', 0.8)
+  .addLabel('heroRep', HERO_STEPS);
+
 let jumping = false;
 const stageST = ScrollTrigger.create({
   trigger: '#stage',
   pin: '.stage__pin',
   start: 'top top',
-  end: () => '+=' + vh() * 9.5,
+  end: () => '+=' + vh() * 11,
   scrub: reduced ? true : 0.8,
   animation: tl,
   invalidateOnRefresh: true,
   onUpdate: self => {
-    const time = self.progress * tl.duration();
+    const time = self.progress * tl.duration() - HERO_STEPS;
     const active = time < 5.6 ? 'strength' : time < 7.8 ? 'recovery' : 'glow';
     $$('#switcher button').forEach(b => b.classList.toggle('is-active', b.dataset.jump === active));
   },
@@ -426,7 +438,7 @@ if (!reduced) lenis.on('scroll', () => {
 
 /* jump links (nav, switcher, CTAs) */
 function jumpTo(label) {
-  const labels = ['hero', 'bcomplex', 'strength', 'recovery', 'glow'];
+  const labels = ['hero', 'heroThrough', 'heroRep', 'bcomplex', 'strength', 'recovery', 'glow'];
   if (labels.includes(label)) {
     const p = tl.labels[label] / tl.duration();
     jumping = true;
@@ -444,7 +456,7 @@ $$('a[href^="#"]:not([data-jump])').forEach(a => a.addEventListener('click', e =
    ========================================================= */
 function intro() {
   const t = gsap.timeline({ defaults: { ease: 'power4.out' } });
-  t.from(heroLines, { yPercent: 115, stagger: 0.1, duration: 1.2 }, 0.15)
+  t.from(heroLines[0], { yPercent: 115, duration: 1.2 }, 0.15)   // "Through" and "Every rep." arrive on scroll
     .from('#sceneHero .kicker, #sceneHero .copy, .nav > *', { autoAlpha: 0, y: 20, stagger: 0.08, duration: 0.9 }, 0.5)
     .from('#heroCta', { autoAlpha: 0, y: 40, duration: 0.9 }, 0.8)
     .from('#scrollCue', { autoAlpha: 0, duration: 0.8 }, 1.2)
