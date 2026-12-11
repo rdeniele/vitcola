@@ -628,3 +628,6 @@ html,body{overflow-x:clip}
 .stores li{display:grid;place-items:center;height:4.2rem;padding:.6rem .9rem;border-radius:14px;background:#fff}
 .stores li{overflow:hidden}
 .stores img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* five members: flow into as many columns as fit */
+.team__grid{grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr))}
