@@ -22,8 +22,14 @@ gsap.ticker.lagSmoothing(0);
    ========================================================= */
 // every variation is cola inside, so the liquid is always cola; only the scene's mood colour changes
 const COLA = { r: 86, g: 36, b: 12 };
-const COLORS = { cola: COLA, strength: COLA, recovery: COLA, glow: COLA };
-const liq = { level: 0.3, intro: 0, alpha: 0.7, amp: 1, ...COLA };
+// the cola stays cola; each flavour only adds a light tint of its theme colour (mostly near the surface)
+const COLORS = {
+  strength: { tr: 232, tg: 64,  tb: 47 },
+  recovery: { tr: 33,  tg: 194, tb: 178 },
+  glow:     { tr: 232, tg: 69,  tb: 122 },
+};
+const liq = { level: 0.3, intro: 0, alpha: 0.7, amp: 1, ...COLA, ...COLORS.strength };
+const mixC = (k, amt) => [liq.r * k + (liq.tr - liq.r * k) * amt, liq.g * k + (liq.tg - liq.g * k) * amt, liq.b * k + (liq.tb - liq.b * k) * amt].map(v => Math.max(0, Math.min(255, v)) | 0).join(',');
 const canvas = $('#liquid');
 const ctx = canvas.getContext('2d');
 let W = 0, H = 0, DPR = 1, bubbles = [];
@@ -66,14 +72,13 @@ function drawLiquid() {
   const lvl = liq.level * (0.15 + 0.85 * liq.intro);
   const cover = gsap.utils.clamp(0, 1, (lvl - 0.82) / 0.25);
   const a = liq.alpha + (1 - liq.alpha) * cover;
-  const { r, g, b } = liq;
   const step = 16;
 
   // back wave
   ctx.beginPath(); ctx.moveTo(0, H);
   for (let x = 0; x <= W + step; x += step) ctx.lineTo(x, surfaceY(x, t * 0.8, 2.1) - 14);
   ctx.lineTo(W, H); ctx.closePath();
-  ctx.fillStyle = `rgba(${r * 0.6 | 0},${g * 0.6 | 0},${b * 0.6 | 0},${a * 0.55})`;
+  ctx.fillStyle = `rgba(${mixC(0.6, 0.22)},${a * 0.55})`;
   ctx.fill();
 
   // front wave
@@ -82,14 +87,15 @@ function drawLiquid() {
   for (let x = 0; x <= W + step; x += step) { const y = surfaceY(x, t); top = Math.min(top, y); ctx.lineTo(x, y); }
   ctx.lineTo(W, H); ctx.closePath();
   const grd = ctx.createLinearGradient(0, Math.max(top, 0), 0, H);
-  grd.addColorStop(0, `rgba(${Math.min(255, r * 1.35) | 0},${Math.min(255, g * 1.35) | 0},${Math.min(255, b * 1.35) | 0},${a})`);
-  grd.addColorStop(1, `rgba(${r * 0.45 | 0},${g * 0.45 | 0},${b * 0.45 | 0},${Math.min(1, a + 0.25)})`);
+  grd.addColorStop(0, `rgba(${mixC(1.35, 0.3)},${a})`);
+  grd.addColorStop(0.35, `rgba(${mixC(1, 0.12)},${a})`);
+  grd.addColorStop(1, `rgba(${mixC(0.45, 0.06)},${Math.min(1, a + 0.25)})`);
   ctx.fillStyle = grd; ctx.fill();
 
   // surface highlight
   ctx.beginPath();
   for (let x = 0; x <= W + step; x += step) { const y = surfaceY(x, t) + 1; x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
-  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = `rgba(${mixC(2.4, 0.45)},.55)`; ctx.lineWidth = 2; ctx.stroke();
 
   // bubbles
   ctx.lineWidth = 1.2;
