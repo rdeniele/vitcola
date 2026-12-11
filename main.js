@@ -768,7 +768,6 @@ if (!reduced) {
 
   // contact: services slide in, the form lifts up, fields follow
   gsap.from('.contact .copy--lg, .contact__info', { y: 40, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: st('.contact__side', 'top 70%') });
-  gsap.from('.service', { x: -70, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: st('.services', 'top 88%') });
   gsap.from('.oform', { y: 100, rotation: 2, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: st('.oform', 'top 90%') });
   gsap.from('.oform .field, .oform fieldset label', { y: 24, autoAlpha: 0, stagger: 0.035, duration: 0.5, ease: 'power2.out', scrollTrigger: st('.oform', 'top 75%') });
 
@@ -777,7 +776,7 @@ if (!reduced) {
 
   // hover tilt on cards (mouse only): they lean toward the pointer
   if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    $$('.prod, .review, .buy__card, .service, .team__grid li').forEach(el => {
+    $$('.prod, .review, .buy__card, .team__grid li').forEach(el => {
       const rx = gsap.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3.out' });
       const ry = gsap.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3.out' });
       gsap.set(el, { transformPerspective: 900 });
@@ -806,14 +805,8 @@ function setType(type) {
   oform.querySelector(`input[name="type"][value="${type}"]`).checked = true;
   $('[data-org-label]').textContent = t.org;
   $('[data-date-label]').textContent = t.date;
-  $$('.service').forEach(b => b.classList.toggle('is-active', b.dataset.service === type));
 }
 oform.addEventListener('change', e => { if (e.target.name === 'type') setType(e.target.value); });
-$$('.service').forEach(b => b.addEventListener('click', () => {
-  setType(b.dataset.service);
-  lenis.scrollTo(oform, { offset: -110, duration: 1.2 });
-  setTimeout(() => oform.querySelector('[name="name"]').focus({ preventScroll: true }), 900);
-}));
 setType('retail');
 
 oform.addEventListener('submit', e => {
