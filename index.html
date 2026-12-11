@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vi+Cola — Taste the vitality in every sip</title>
+<meta name="description" content="Vi+Cola: your favorite cola with 8 B-complex vitamins and electrolytes. No caffeine. Made for athletes who train hard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <a href="#top" class="nav__logo" aria-label="Vi+Cola home"><img src="assets/logo-h.png" alt="Vi+Cola with B-complex"></a>
+  <nav class="nav__links">
+    <a href="#bcomplex" data-jump="bcomplex">Why B-complex</a>
+    <a href="#flavours" data-jump="strength">Flavours</a>
+    <a href="#athletes">Athletes</a>
+  </nav>
+  <button class="nav__fridge" data-open-fridge>Fridge <span class="nav__count" id="cartCount">0</span></button>
+</header>
+
+<main id="top">
+
+<!-- ============ STAGE (pinned, scroll-driven) ============ -->
+<section class="stage" id="stage">
+  <div class="stage__pin">
+    <div class="stage__bg" id="stageBg"></div>
+
+    <!-- mood decor -->
+    <div class="decor decor--glowup" id="decorHero"></div>
+    <div class="decor decor--strength" id="decorStrength"></div>
+    <div class="decor decor--recovery" id="decorRecovery" aria-hidden="true">
+      <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <g fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M80 120 C 160 60, 240 180, 320 120 S 480 60, 560 120"/>
+          <path d="M80 160 C 160 220, 240 100, 320 160 S 480 220, 560 160"/>
+          <path d="M700 600 C 780 540, 860 660, 940 600 S 1100 540, 1180 600"/>
+          <path d="M700 640 C 780 700, 860 580, 940 640 S 1100 700, 1180 640"/>
+          <circle cx="960" cy="160" r="26"/><circle cx="1030" cy="120" r="16"/><circle cx="1040" cy="210" r="20"/>
+          <line x1="983" y1="148" x2="1017" y2="127"/><line x1="984" y1="172" x2="1021" y2="200"/>
+          <circle cx="200" cy="620" r="22"/><circle cx="270" cy="660" r="14"/><circle cx="140" cy="690" r="17"/>
+          <line x1="221" y1="628" x2="257" y2="652"/><line x1="183" y1="636" x2="152" y2="676"/>
+        </g>
+      </svg>
+    </div>
+    <div class="decor decor--glow" id="decorGlow" aria-hidden="true"></div>
+
+    <!-- ghost words -->
+    <div class="ghost" id="ghostB">B-COMPLEX</div>
+    <div class="ghost" id="ghostS">STRENGTH</div>
+    <div class="ghost" id="ghostR">RECOVERY</div>
+    <div class="ghost ghost--dark" id="ghostG">GLOW</div>
+
+    <!-- the can -->
+    <div class="can" id="can">
+      <div class="can__tilt" id="canTilt">
+        <div class="can__bob">
+          <div class="can__shake" id="canShake" role="button" tabindex="0" aria-label="Shake the can">
+            <img class="can__img is-on" data-can="s-front" src="assets/can-strength-front.webp" alt="Vi+Cola Strength 330 mL slim can">
+            <img class="can__img" data-can="s-side" src="assets/can-strength-side.webp" alt="">
+            <img class="can__img" data-can="r-front" src="assets/can-recovery-front.webp" alt="">
+            <img class="can__img" data-can="g-front" src="assets/can-glow-front.webp" alt="">
+          </div>
+        </div>
+      </div>
+      <div class="can__shadow"></div>
+    </div>
+
+    <canvas class="liquid" id="liquid"></canvas>
+
+    <!-- HERO copy -->
+    <div class="scene scene--hero" id="sceneHero">
+      <p class="kicker"><span class="dot"></span> N°01 Strength · the original · 330 mL</p>
+      <h1 class="attract">
+        <span class="line"><span>Power</span></span>
+        <span class="line"><span>through</span></span>
+        <span class="line"><span>every <em>rep.</em></span></span>
+      </h1>
+      <p class="copy">Your favorite cola, enriched with <b>8 B-complex vitamins</b> and electrolytes. Energy from what's inside, not from caffeine.</p>
+    </div>
+    <div class="cta-block cta-block--hero" id="heroCta">
+      <p class="cta-block__note">Launch week · ₱599 per 12-pack</p>
+      <button class="cta" data-open-fridge>Grab a 12-pack <span class="cta__arrow">→</span></button>
+    </div>
+    <div class="scroll-cue" id="scrollCue"><span></span>Scroll to dive in</div>
+
+    <!-- B-COMPLEX -->
+    <div class="scene scene--bx" id="sceneBx">
+      <p class="kicker"><span class="dot"></span> Strength · the main ingredient</p>
+      <div class="bx__head">
+        <span class="bx__eight" id="bxEight">8</span>
+        <h2 class="attract attract--bx">B-vitamins.<br>One slim can.</h2>
+      </div>
+      <p class="copy">B-complex helps your body turn food into usable energy. So the push you feel in the last set comes from fuel, not from a caffeine spike.</p>
+      <button class="cta cta--ghost" data-jump="strength">Find your flavour <span class="cta__arrow">↓</span></button>
+    </div>
+    <ul class="chips" id="chips">
+      <li class="chip"><b>B1</b><span>Thiamine</span><i>Turns carbs into fuel</i></li>
+      <li class="chip"><b>B2</b><span>Riboflavin</span><i>Releases energy from food</i></li>
+      <li class="chip"><b>B3</b><span>Niacin</span><i>Helps fight tiredness</i></li>
+      <li class="chip"><b>B5</b><span>Pantothenic acid</span><i>Supports focus</i></li>
+      <li class="chip"><b>B6</b><span>Pyridoxine</span><i>Helps use protein</i></li>
+      <li class="chip"><b>B7</b><span>Biotin</span><i>Energy metabolism</i></li>
+      <li class="chip"><b>B9</b><span>Folate</span><i>Red blood cell formation</i></li>
+      <li class="chip"><b>B12</b><span>Cobalamin</span><i>Oxygen to working muscles</i></li>
+    </ul>
+
+    <!-- FLAVOURS -->
+    <div class="flv flv--strength" id="flvS" data-flv="strength">
+      <div class="flv__head">
+        <p class="kicker"><span class="dot"></span> N°01 / 03 · The original</p>
+        <h2 class="attract attract--flv">Strength</h2>
+        <p class="flv__line">Unleash your inner strength.</p>
+      </div>
+      <dl class="flv__card">
+        <div><dt>Boost</dt><dd>Vitamin B-complex</dd></div>
+        <div><dt>Best for</dt><dd>Pre-game · everyday energy</dd></div>
+        <div><dt>Caffeine</dt><dd>0 mg</dd><dt>Size</dt><dd>330 mL</dd></div>
+        <div><dt>Plus</dt><dd>Electrolytes · natural sugar</dd></div>
+      </dl>
+      <p class="copy flv__copy">The original Vi+Cola. B-complex for steady energy and electrolytes for hydration, with less fizz so it goes down easy mid-session.</p>
+      <div class="cta-block">
+        <p class="cta-block__note">12 cans · ₱599</p>
+        <button class="cta" data-add="strength">Add Strength 12-pack <span class="cta__arrow">+</span></button>
+      </div>
+    </div>
+
+    <div class="flv flv--recovery" id="flvR" data-flv="recovery">
+      <div class="flv__head">
+        <p class="kicker"><span class="dot"></span> N°02 / 03 · New</p>
+        <h2 class="attract attract--flv">Recovery</h2>
+        <p class="flv__line">Recover. Refresh. Recharge.</p>
+      </div>
+      <dl class="flv__card">
+        <div><dt>Boost</dt><dd>Magnesium glycinate + B-complex</dd></div>
+        <div><dt>Best for</dt><dd>Post-workout · evenings</dd></div>
+        <div><dt>Supports</dt><dd>Muscle · nerve · bone</dd></div>
+        <div><dt>Bonus</dt><dd>Gentle on the stomach</dd></div>
+      </dl>
+      <p class="copy flv__copy">Magnesium glycinate is well absorbed and easy on the stomach. It supports relaxed muscles and better sleep after a hard day.</p>
+      <div class="cta-block">
+        <p class="cta-block__note">12 cans · ₱599</p>
+        <button class="cta" data-add="recovery">Add Recovery 12-pack <span class="cta__arrow">+</span></button>
+      </div>
+    </div>
+
+    <div class="flv flv--glow" id="flvG" data-flv="glow">
+      <div class="flv__head">
+        <p class="kicker"><span class="dot"></span> N°03 / 03 · New</p>
+        <h2 class="attract attract--flv">Glow</h2>
+        <p class="flv__line">Glow in every sip.</p>
+      </div>
+      <dl class="flv__card">
+        <div><dt>Boost</dt><dd>Collagen + B-complex</dd></div>
+        <div><dt>Best for</dt><dd>Rest days · self-care</dd></div>
+        <div><dt>May help</dt><dd>Joints · skin · recovery</dd></div>
+        <div><dt>Benefits</dt><dd>7 in every can</dd></div>
+      </dl>
+      <p class="copy flv__copy">Collagen keeps connective tissue strong, and we make less of it as we age. Glow may help your joints, skin and muscles bounce back.</p>
+      <div class="cta-block">
+        <p class="cta-block__note">12 cans · ₱599</p>
+        <button class="cta" data-add="glow">Add Glow 12-pack <span class="cta__arrow">+</span></button>
+      </div>
+    </div>
+
+    <!-- fizz gauge -->
+    <div class="gauge" id="gauge">
+      <p class="gauge__label">Fizz level</p>
+      <svg viewBox="0 0 120 70" class="gauge__svg">
+        <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2" stroke-dasharray="2 4"/>
+        <path d="M10 62 A50 50 0 0 1 42 16" fill="none" stroke="currentColor" stroke-width="3"/>
+        <line id="needle" x1="60" y1="62" x2="60" y2="20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="60" cy="62" r="4" fill="currentColor"/>
+      </svg>
+      <p class="gauge__value">Light</p>
+      <p class="gauge__sub">Less carbonated · smooth to chug</p>
+    </div>
+
+    <!-- flavour switcher -->
+    <div class="switcher" id="switcher">
+      <button data-jump="strength" class="is-active"><img src="assets/can-strength-front.webp" alt=""><span>Strength</span></button>
+      <button data-jump="recovery"><img src="assets/can-recovery-front.webp" alt=""><span>Recovery</span></button>
+      <button data-jump="glow"><img src="assets/can-glow-front.webp" alt=""><span>Glow</span></button>
+    </div>
+    <p class="hint" id="hint">Tap the can to shake it</p>
+  </div>
+</section>
+
+<!-- ============ ATHLETES (horizontal) ============ -->
+<section class="athletes" id="athletes">
+  <div class="athletes__pin">
+    <div class="athletes__intro">
+      <p class="kicker"><span class="dot"></span> For ages 18–35 who train hard</p>
+      <h2 class="attract">Made for the<br>ones who <em>grind.</em></h2>
+      <p class="copy">Courts, tracks, rings and racks. One can for every part of your training day.</p>
+    </div>
+    <div class="track" id="track">
+      <article class="moment moment--strength">
+        <div class="moment__img"><img src="assets/poster-strength.webp" alt="Vi+Cola Strength poster: Taste the vitality in every sip"></div>
+        <div class="moment__text">
+          <p class="moment__time">06:00 · Pre-game</p>
+          <h3>Fuel the<br>first whistle.</h3>
+          <p class="copy">Steady energy for warm-ups, sprints and the last quarter. No caffeine jitters before tip-off.</p>
+          <button class="cta cta--sm" data-add="strength">Add Strength <span class="cta__arrow">+</span></button>
+        </div>
+      </article>
+      <article class="moment moment--recovery">
+        <div class="moment__img"><img src="assets/poster-recovery.webp" alt="Vi+Cola Recovery poster: Taste the recovery in every sip"></div>
+        <div class="moment__text">
+          <p class="moment__time">21:00 · Post-workout</p>
+          <h3>Leg day's<br>best friend.</h3>
+          <p class="copy">Magnesium glycinate for calm muscles and deeper sleep, so tomorrow's session starts fresh.</p>
+          <button class="cta cta--sm" data-add="recovery">Add Recovery <span class="cta__arrow">+</span></button>
+        </div>
+      </article>
+      <article class="moment moment--glow">
+        <div class="moment__img"><img src="assets/poster-glow.webp" alt="Vi+Cola Glow poster: Taste the glow in every sip"></div>
+        <div class="moment__text">
+          <p class="moment__time">Sunday · Rest day</p>
+          <h3>Come back<br>stronger.</h3>
+          <p class="copy">Collagen for joints and skin on the days your body rebuilds. Self-care counts as training.</p>
+          <button class="cta cta--sm" data-add="glow">Add Glow <span class="cta__arrow">+</span></button>
+        </div>
+      </article>
+    </div>
+    <div class="athletes__bar"><span id="trackBar"></span></div>
+  </div>
+</section>
+
+<!-- ============ NUMBERS ============ -->
+<section class="numbers">
+  <p class="kicker kicker--center"><span class="dot"></span> The can, by the numbers</p>
+  <div class="numbers__grid">
+    <div class="num"><b data-count="8">0</b><span>B-vitamins in every can</span></div>
+    <div class="num"><b data-count="0" data-suffix=" mg">0</b><span>Caffeine. Drink it any time</span></div>
+    <div class="num"><b data-count="330" data-suffix=" mL">0</b><span>Slim can that fits your gym bag</span></div>
+    <div class="num"><b data-count="3">0</b><span>Formulas, one B-complex base</span></div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<section class="marquee" aria-label="Features">
+  <div class="marquee__row" id="marquee">
+    <span>Vitamin B-complex</span><i>+</i><span>No caffeine</span><i>+</i><span>With electrolytes</span><i>+</i><span>Natural sugar</span><i>+</i><span>Less carbonated</span><i>+</i>
+    <span>Vitamin B-complex</span><i>+</i><span>No caffeine</span><i>+</i><span>With electrolytes</span><i>+</i><span>Natural sugar</span><i>+</i><span>Less carbonated</span><i>+</i>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="final" id="final">
+  <div class="final__cans">
+    <img class="fc fc--r" src="assets/can-recovery-tilt.webp" alt="">
+    <img class="fc fc--s" src="assets/can-strength-tilt.webp" alt="Vi+Cola cans">
+    <img class="fc fc--g" src="assets/can-glow-tilt.webp" alt="">
+  </div>
+  <div class="final__text">
+    <h2 class="attract attract--final">Taste the <em>vit</em>ality<br>in every sip.</h2>
+    <p class="copy">Mix Strength, Recovery and Glow in one 12-pack. Also at 7-Eleven, Watsons and Ayala Malls.</p>
+    <button class="cta cta--xl" data-open-fridge data-tab="mix">Build your 12-pack <span class="cta__arrow">→</span></button>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <img src="assets/logo-h.png" alt="Vi+Cola" class="footer__logo">
+  <p>Taste the vitality in every sip.</p>
+  <p class="footer__small">A Vi+Cola brand refresh concept · Group 1 · Multimedia Fundamentals. Prices and checkout are a design demo.</p>
+</footer>
+
+<!-- ============ FRIDGE DRAWER ============ -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer__scrim" data-close-fridge></div>
+  <aside class="drawer__panel" role="dialog" aria-label="Your fridge">
+    <div class="drawer__top">
+      <h2>Your fridge <small id="fridgeCount">0 cans</small></h2>
+      <button class="drawer__x" data-close-fridge aria-label="Close">×</button>
+    </div>
+
+    <div class="drawer__body" id="drawerBody">
+      <div class="fridge" id="fridgeShelf"></div>
+      <ul class="lines" id="lines"></ul>
+
+      <div class="mix">
+        <div class="mix__head"><h3>Mix a 12-pack</h3><span id="mixCount">0 / 12</span></div>
+        <div class="mix__grid" id="mixGrid"></div>
+        <div class="mix__pick">
+          <button data-mix="strength"><img src="assets/can-strength-front.webp" alt=""><span>Strength</span></button>
+          <button data-mix="recovery"><img src="assets/can-recovery-front.webp" alt=""><span>Recovery</span></button>
+          <button data-mix="glow"><img src="assets/can-glow-front.webp" alt=""><span>Glow</span></button>
+        </div>
+        <div class="mix__actions">
+          <button class="link" id="mixRandom">Fill the rest at random</button>
+          <button class="link" id="mixClear">Empty</button>
+          <button class="cta cta--sm" id="mixAdd" disabled>Add mixed pack</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer__foot" id="drawerFoot">
+      <div class="total"><span>Total</span><b id="total">₱0</b></div>
+      <button class="cta cta--block" id="checkout" disabled>Checkout <span class="cta__arrow">→</span></button>
+    </div>
+
+    <div class="cheers" id="cheers" hidden>
+      <div class="cheers__cans">
+        <img src="assets/can-recovery-tilt.webp" alt=""><img src="assets/can-strength-tilt.webp" alt=""><img src="assets/can-glow-tilt.webp" alt="">
+      </div>
+      <h3>Cheers.</h3>
+      <p id="cheersText"></p>
+      <p class="footer__small">Concept demo. No real order was placed.</p>
+      <button class="cta" data-close-fridge id="cheersBack">Back to the drink</button>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
