@@ -198,7 +198,7 @@ function showInfo(key) {
 }
 $$('.info__tabs button').forEach(b => b.addEventListener('click', () => {
   showInfo(b.dataset.info);
-  if (!reduced) gsap.fromTo('#info [data-n]', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, stagger: 0.03, duration: 0.35, ease: 'power2.out' });
+  if (!reduced) gsap.fromTo('.label table, .info__list', { autoAlpha: 0.4 }, { autoAlpha: 1, duration: 0.3, ease: 'none' });
 }));
 showInfo('strength');
 }
@@ -263,8 +263,7 @@ if (!reduced) {
 
   // product info: the label swings in, its rows tick in one by one
   from('.info__tabs', { y: 30, autoAlpha: 0, duration: 0.6, ease: 'power3.out' }, '.info__tabs', 'top 90%');
-  from('.label', { rotationY: -35, x: -90, autoAlpha: 0, transformPerspective: 900, transformOrigin: '0% 50%', duration: 1.1, ease: 'power3.out' }, '.info__grid');
-  from('.label tr', { x: -24, autoAlpha: 0, stagger: 0.045, duration: 0.4, ease: 'power2.out' }, '.label', 'top 70%');
+  from('.label', { y: 40, autoAlpha: 0, duration: 0.8, ease: 'power2.out' }, '.info__grid');
   from('.info__list > div', { y: 60, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out' }, '.info__list');
 
   // reviews: fan in like a hand of cards, stars pop
