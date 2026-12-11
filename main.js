@@ -707,10 +707,138 @@ function showInfo(key) {
   $('#info').dataset.flav = key;
   Object.entries(INFO[key]).forEach(([k, v]) => $$(`#info [data-n="${k}"]`).forEach(el => (el.textContent = v)));
 }
-$$('.info__tabs button').forEach(b => b.addEventListener('click', () => showInfo(b.dataset.info)));
+$$('.info__tabs button').forEach(b => b.addEventListener('click', () => {
+  showInfo(b.dataset.info);
+  if (!reduced) gsap.fromTo('#info [data-n]', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, stagger: 0.03, duration: 0.35, ease: 'power2.out' });
+}));
 showInfo('strength');
 
-// gentle fade-up for the content sections, same feel as the numbers section
+// =========================================================
+// SCROLL ANIMATIONS FOR THE SECTIONS AFTER ATHLETES
+// each section gets its own move, so the page stays fun all the way down
+// =========================================================
 if (!reduced) {
-  $$('[data-reveal]').forEach(el => gsap.from(el, { y: 50, autoAlpha: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+  const st = (trigger, start = 'top 82%') => ({ trigger, start, toggleActions: 'play none none reverse' });
+
+  // section headlines: kicker slides in, headline rises out of a skew
+  $$('.sec-head, .contact .sec-head').forEach(h => {
+    const tl2 = gsap.timeline({ scrollTrigger: st(h, 'top 86%') });
+    tl2.from(h.querySelector('.kicker'), { x: -40, autoAlpha: 0, duration: 0.6, ease: 'power3.out' })
+      .from(h.querySelector('.attract'), { yPercent: 45, skewY: 7, autoAlpha: 0, duration: 1, ease: 'power4.out' }, 0.1);
+  });
+
+  // numbers: the big figures tilt up as they count
+  gsap.from('.num b', { rotationX: -80, transformOrigin: '50% 100%', transformPerspective: 600, stagger: 0.1, duration: 1, ease: 'back.out(1.6)', scrollTrigger: st('.numbers__grid', 'top 80%') });
+
+  // about: story fades up, the 3 differences slide in, numbers spin
+  gsap.from('.about .copy--lg', { y: 40, autoAlpha: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: st('.about__body') });
+  gsap.from('.diff li', { x: -70, autoAlpha: 0, stagger: 0.14, duration: 0.8, ease: 'power3.out', scrollTrigger: st('.diff') });
+  gsap.from('.diff b', { rotation: -90, scale: 0.4, autoAlpha: 0, stagger: 0.14, duration: 0.7, ease: 'back.out(2)', scrollTrigger: st('.diff') });
+  // team: cards pop, initials spin in
+  gsap.from('.team__grid li', { y: 40, scale: 0.9, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'back.out(1.6)', scrollTrigger: st('.team', 'top 88%') });
+  gsap.from('.team__av', { rotation: -200, scale: 0, stagger: 0.08, duration: 0.9, ease: 'back.out(1.8)', scrollTrigger: st('.team', 'top 88%') });
+
+  // line-up: cards deal in like cards; each can floats and turns with the scroll
+  gsap.from('.prod', { y: 140, rotation: i => [-7, 0, 7][i], autoAlpha: 0, stagger: 0.12, duration: 1, ease: 'power3.out', scrollTrigger: st('.lineup__grid', 'top 88%') });
+  $$('.prod img').forEach((img, i) => gsap.fromTo(img, { y: 50, rotation: [-12, 8, -6][i] }, { y: -40, rotation: [8, -10, 12][i], ease: 'none', scrollTrigger: { trigger: img.closest('.prod'), start: 'top bottom', end: 'bottom top', scrub: true } }));
+  gsap.from('.spec div', { x: 30, autoAlpha: 0, stagger: 0.04, duration: 0.5, ease: 'power2.out', scrollTrigger: st('.lineup__grid', 'top 60%') });
+  // packaging: the 8 cans drop into the box one by one as you scroll
+  gsap.fromTo('.pack__cans img', { y: -160, autoAlpha: 0, rotation: () => gsap.utils.random(-35, 35) },
+    { y: 0, autoAlpha: 1, rotation: 0, stagger: 0.1, ease: 'bounce.out', scrollTrigger: { trigger: '.pack', start: 'top 85%', end: 'center 60%', scrub: 0.6 } });
+  gsap.from('.pack__text > *', { x: 50, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'power3.out', scrollTrigger: st('.pack', 'top 75%') });
+  gsap.from('.pack__price b', { scale: 0, rotation: -20, stagger: 0.12, duration: 0.6, ease: 'back.out(2.5)', scrollTrigger: st('.pack', 'top 70%') });
+
+  // product info: the label swings in, its rows tick in one by one
+  gsap.from('.info__tabs', { y: 30, autoAlpha: 0, duration: 0.6, ease: 'power3.out', scrollTrigger: st('.info__tabs', 'top 90%') });
+  gsap.from('.label', { rotationY: -35, x: -90, autoAlpha: 0, transformPerspective: 900, transformOrigin: '0% 50%', duration: 1.1, ease: 'power3.out', scrollTrigger: st('.info__grid') });
+  gsap.from('.label tr', { x: -24, autoAlpha: 0, stagger: 0.045, duration: 0.4, ease: 'power2.out', scrollTrigger: st('.label', 'top 70%') });
+  gsap.from('.info__list > div', { y: 60, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: st('.info__list') });
+
+  // reviews: fan in like a hand of cards, stars pop
+  gsap.from('.review', { y: 180, x: i => [140, 0, -140][i], rotation: i => [-16, 0, 16][i], autoAlpha: 0, stagger: 0.1, duration: 1.1, ease: 'power3.out', scrollTrigger: st('.proof__grid', 'top 88%') });
+  gsap.from('.review__stars', { scale: 0, autoAlpha: 0, stagger: 0.1, duration: 0.6, ease: 'back.out(3)', delay: 0.4, scrollTrigger: st('.proof__grid', 'top 88%') });
+  gsap.fromTo('.proof__tag b', { letterSpacing: '0.4em', autoAlpha: 0.2 }, { letterSpacing: '0em', autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: '.proof__tag', start: 'top 95%', end: 'top 65%', scrub: true } });
+
+  // where to buy: cards rise, store logos pop onto their tiles
+  gsap.from('.buy__card', { y: 90, autoAlpha: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out', scrollTrigger: st('.buy__grid', 'top 88%') });
+  gsap.from('.stores li', { scale: 0, rotation: i => (i % 2 ? 12 : -12), stagger: 0.08, duration: 0.6, ease: 'back.out(2.2)', scrollTrigger: st('.stores', 'top 90%') });
+
+  // FAQ: questions slide in from the right
+  gsap.from('.faq__list details', { x: 90, autoAlpha: 0, stagger: 0.07, duration: 0.7, ease: 'power3.out', scrollTrigger: st('.faq__list', 'top 85%') });
+
+  // contact: services slide in, the form lifts up, fields follow
+  gsap.from('.contact .copy--lg, .contact__info', { y: 40, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: st('.contact__side', 'top 70%') });
+  gsap.from('.service', { x: -70, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: st('.services', 'top 88%') });
+  gsap.from('.oform', { y: 100, rotation: 2, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: st('.oform', 'top 90%') });
+  gsap.from('.oform .field, .oform fieldset label', { y: 24, autoAlpha: 0, stagger: 0.035, duration: 0.5, ease: 'power2.out', scrollTrigger: st('.oform', 'top 75%') });
+
+  // footer: columns rise in
+  gsap.from('.footer__brand, .footer__cols > div', { y: 50, autoAlpha: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out', scrollTrigger: st('.footer', 'top 92%') });
+
+  // hover tilt on cards (mouse only): they lean toward the pointer
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    $$('.prod, .review, .buy__card, .service, .team__grid li').forEach(el => {
+      const rx = gsap.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3.out' });
+      const ry = gsap.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3.out' });
+      gsap.set(el, { transformPerspective: 900 });
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        ry(((e.clientX - r.left) / r.width - 0.5) * 12);
+        rx(-((e.clientY - r.top) / r.height - 0.5) * 12);
+      });
+      el.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    });
+  }
 }
+
+// =========================================================
+// CONTACT FORM (design demo: validates and confirms, sends nothing)
+// =========================================================
+const oform = $('#orderForm');
+const TYPE_TEXT = {
+  retail:  { org: 'Store / company', date: 'Start date', label: 'retail order' },
+  events:  { org: 'Event name', date: 'Event date', label: 'event order' },
+  premium: { org: 'Company / team', date: 'First delivery', label: 'premium delivery' },
+  teams:   { org: 'Team / gym', date: 'Start date', label: 'team order' },
+};
+function setType(type) {
+  const t = TYPE_TEXT[type];
+  oform.querySelector(`input[name="type"][value="${type}"]`).checked = true;
+  $('[data-org-label]').textContent = t.org;
+  $('[data-date-label]').textContent = t.date;
+  $$('.service').forEach(b => b.classList.toggle('is-active', b.dataset.service === type));
+}
+oform.addEventListener('change', e => { if (e.target.name === 'type') setType(e.target.value); });
+$$('.service').forEach(b => b.addEventListener('click', () => {
+  setType(b.dataset.service);
+  lenis.scrollTo(oform, { offset: -110, duration: 1.2 });
+  setTimeout(() => oform.querySelector('[name="name"]').focus({ preventScroll: true }), 900);
+}));
+setType('retail');
+
+oform.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(oform), err = $('#formError');
+  const name = (f.get('name') || '').trim(), email = (f.get('email') || '').trim();
+  const problems = [];
+  if (!name) problems.push('your name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push('a valid email');
+  if (!f.getAll('flav').length) problems.push('at least one flavour');
+  oform.querySelectorAll('[name="name"],[name="email"]').forEach(i => i.classList.toggle('is-bad', (i.name === 'name' && !name) || (i.name === 'email' && problems.includes('a valid email'))));
+  if (problems.length) {
+    err.textContent = 'Please add ' + problems.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.';
+    err.hidden = false;
+    if (!reduced) gsap.fromTo(oform, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
+    return;
+  }
+  err.hidden = true;
+  const t = TYPE_TEXT[f.get('type')];
+  $('#formDoneText').textContent = `Thanks, ${name.split(' ')[0]}. Your ${t.label} inquiry (${f.get('qty')}, ${f.getAll('flav').join(', ')}) is noted. We'll reply to ${email} within one business day.`;
+  oform.classList.add('is-done');
+  $('#formDone').hidden = false;
+  if (!reduced) gsap.from('#formDone > *', { y: 30, scale: 0.9, autoAlpha: 0, stagger: 0.08, duration: 0.6, ease: 'back.out(2)' });
+});
+$('#formAgain').addEventListener('click', () => {
+  oform.reset(); setType('retail');
+  oform.classList.remove('is-done'); $('#formDone').hidden = true;
+});

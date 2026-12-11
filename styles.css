@@ -631,3 +631,52 @@ html,body{overflow-x:clip}
 
 /* five members: flow into as many columns as fit */
 .team__grid{grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr))}
+
+
+/* =========================================================
+   CONTACT US + ORDER FORM
+   ========================================================= */
+.contact{background:var(--black);padding:16vh var(--pad) 14vh;display:grid;grid-template-columns:1fr 1.15fr;gap:5vw;align-items:start;border-top:1px solid rgba(255,255,255,.08)}
+.contact .copy--lg{margin-top:-1rem}
+.services{display:grid;gap:.8rem;margin:2rem 0}
+.service{font:inherit;text-align:left;color:var(--white);cursor:pointer;display:flex;flex-direction:column;gap:.3rem;padding:1.1rem 1.3rem;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:border-color .3s,background .3s}
+.service b{font-weight:900;font-style:italic;text-transform:uppercase;font-size:1.1rem}
+.service span{opacity:.7;line-height:1.45;font-size:.92rem}
+.service:hover,.service.is-active{border-color:var(--orange);background:rgba(247,135,30,.1)}
+.service.is-active b{color:var(--orange)}
+.contact__mail{display:inline-block;font-weight:900;font-style:italic;font-size:clamp(1.4rem,2.4vw,2.2rem);color:var(--orange);text-decoration:none;letter-spacing:-.01em}
+.contact__mail:hover{text-decoration:underline}
+.contact__info p{opacity:.65;margin-top:.5rem;line-height:1.5;font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}
+
+.oform{position:relative;background:var(--white);color:var(--black);border-radius:28px;padding:clamp(1.4rem,3vw,2.6rem);display:grid;gap:1.3rem;box-shadow:0 40px 80px -40px rgba(247,135,30,.45)}
+.oform fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.oform legend{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;opacity:.6;margin-bottom:.6rem;width:100%}
+.oform fieldset label{position:relative;cursor:pointer}
+.oform fieldset input{position:absolute;opacity:0;pointer-events:none}
+.oform fieldset span{display:inline-block;padding:.6em 1.1em;border-radius:999px;border:1.5px solid rgba(0,0,0,.18);font-weight:800;font-size:.85rem;transition:background .25s,color .25s,border-color .25s}
+.oform fieldset input:checked + span{background:var(--black);color:var(--white);border-color:var(--black)}
+.oform__flavs input:checked + span{background:var(--orange);border-color:var(--orange);color:var(--black)}
+.oform fieldset input:focus-visible + span{outline:2px solid var(--orange);outline-offset:2px}
+.oform__grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.field{display:flex;flex-direction:column;gap:.4rem}
+.field > span{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;opacity:.65}
+.field i{font-style:normal;opacity:.7;text-transform:none;letter-spacing:0}
+.field input,.field select,.field textarea{font:inherit;font-size:.98rem;padding:.8em 1em;border-radius:14px;border:1.5px solid rgba(0,0,0,.15);background:#fafaf8;color:var(--black);width:100%;transition:border-color .25s,box-shadow .25s}
+.field textarea{resize:vertical;min-height:5.5rem}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 4px rgba(247,135,30,.2)}
+.field .is-bad{border-color:#e8402f;box-shadow:0 0 0 4px rgba(232,64,47,.15)}
+.oform__error{margin:0;color:#c62f1f;font-weight:700}
+.oform__foot{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+.oform__note{font-size:.78rem;opacity:.6;max-width:30ch;line-height:1.4}
+.oform__note a{color:inherit}
+.oform.is-done > :not(.oform__done){visibility:hidden}
+.oform__done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1rem;padding:2rem}
+.oform__done b{font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(2.6rem,5vw,4.4rem);color:var(--orange);line-height:.9}
+.oform__done p{max-width:40ch;line-height:1.55;font-weight:600}
+.oform__done .cta--ghost{color:var(--black);border-color:var(--black)}
+
+@media (max-width:900px){
+  .contact{grid-template-columns:1fr;padding-top:12vh;padding-bottom:10vh}
+  .oform__grid{grid-template-columns:1fr}
+}
+.oform__done[hidden],.oform__error[hidden]{display:none}
