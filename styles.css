@@ -622,3 +622,9 @@ html,body{overflow-x:clip}
   .art__tag{display:none} /* the card text already names the moment */
   .art__can--front{height:82%}
 }
+
+/* in-store: retailer logos on white tiles */
+.stores{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;width:100%}
+.stores li{display:grid;place-items:center;height:4.2rem;padding:.6rem .9rem;border-radius:14px;background:#fff}
+.stores li{overflow:hidden}
+.stores img{display:block;width:100%;height:100%;object-fit:contain}
