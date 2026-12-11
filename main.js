@@ -318,7 +318,8 @@ const eight = { v: 1 };
 
 tl.addLabel('hero', 0)
   // hero out
-  .to(heroLines, { yPercent: -110, stagger: 0.06, duration: 0.5, ease: 'power2.in' }, 0)
+  // the headline leaves as one block (the lines only arrive one by one on load)
+  .to('#sceneHero h1', { y: () => -vh() * 0.2, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
   .to('#sceneHero .kicker, #sceneHero .copy', { autoAlpha: 0, y: -30, duration: 0.4 }, 0)
   .to('#heroCta, #scrollCue', { autoAlpha: 0, y: 30, duration: 0.4 }, 0)
   // can moves & turns to its feature side
