@@ -84,6 +84,7 @@ function drawDrops() {
     const d = drops[i];
     d.vy += 0.38 * k; d.x += d.vx * k; d.y += d.vy * k;
     if ((d.vy > 0 && d.y > surfaceY(d.x, nowS) + 3) || d.y > H + 20) { drops.splice(i, 1); continue; }
+    if (window.__glLiquid) continue;   // drawn by stage3d.js
     const sp = Math.hypot(d.vx, d.vy);
     ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(d.vy, d.vx));
     ctx.beginPath(); ctx.ellipse(0, 0, d.r * (1 + sp * 0.07), d.r, 0, 0, Math.PI * 2);
@@ -99,11 +100,13 @@ function drawLiquid() {
   velAmp *= 0.95;
   liq.amp += (1 - liq.amp) * 0.03;
   ctx.clearRect(0, 0, W, H);
+  const gl = !!window.__glLiquid;   // the WebGL cola (stage3d.js) draws instead; physics stays here
   const lvl = liq.level * (0.15 + 0.85 * liq.intro);
   const cover = gsap.utils.clamp(0, 1, (lvl - 0.82) / 0.25);
   const a = liq.alpha + (1 - liq.alpha) * cover;
   const step = 16;
 
+  if (!gl) {
   // back wave
   ctx.beginPath(); ctx.moveTo(0, H);
   for (let x = 0; x <= W + step; x += step) ctx.lineTo(x, surfaceY(x, t * 0.8, 2.1) - 14);
@@ -128,6 +131,7 @@ function drawLiquid() {
   ctx.beginPath();
   for (let x = 0; x <= W + step; x += step) { const y = surfaceY(x, t) + 1; x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
   ctx.strokeStyle = `rgba(${mixC(2.4, 0.45)},.55)`; ctx.lineWidth = 2; ctx.stroke();
+  }
 
   // bubbles
   ctx.lineWidth = 1.2;
@@ -139,6 +143,7 @@ function drawLiquid() {
       if (bb.burst) { bubbles.splice(i, 1); continue; }
       Object.assign(bb, newBubble()); continue;
     }
+    if (gl) continue;
     ctx.beginPath(); ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill();

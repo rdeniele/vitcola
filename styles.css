@@ -871,3 +871,9 @@ html,body{overflow-x:clip}
 
 /* real intro poster (replaces the placeholder) */
 .ad-intro__poster{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:var(--ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+
+/* Three.js stage: the 3D can replaces the can images; the WebGL cola replaces the 2D one */
+.can__gl{position:absolute;left:-45%;top:-12%;width:190%;height:124%;pointer-events:none}
+.has-can3d .can__img{visibility:hidden}
+.has-can3d .can__dew{display:none}
+.has-liquid3d #liquid{visibility:hidden}
