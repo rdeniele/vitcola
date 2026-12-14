@@ -25,23 +25,51 @@ $$('a[href^="#"]:not([data-jump], [data-native-scroll])').forEach(a => a.addEven
 }));
 
 /* =========================================================
-   SHOP — single cans or 8-packs (random · 8 of one · choose your 8)
-   Everything fits in the drawer; nothing needs scrolling.
+   SHOP — single cans, 8-packs, and merchandise
    ========================================================= */
 const SINGLE = 55, PACK = 399, PACK_SIZE = 8;
 const FLAVS = ['strength', 'recovery', 'glow'];
 const IMG = { strength: 'assets/can-strength-front.webp?v=3', recovery: 'assets/can-recovery-front.webp?v=3', glow: 'assets/can-glow-front.webp?v=3' };
 const NAME = { strength: 'Strength', recovery: 'Recovery', glow: 'Glow' };
-const cart = { singles: { strength: 0, recovery: 0, glow: 0 }, packs: [] };
+const MERCH = {
+  'training-cap': { name: 'Training cap', price: 349, description: 'Black performance cap with perforated sides and a curved brim.', sizes: ['Adjustable fit'] },
+  'gym-tee': { name: 'Gym tee', price: 599, description: 'Black crewneck performance tee for lifting and everyday training.', sizes: ['S', 'M', 'L', 'XL'] },
+  'running-shorts': { name: 'Running shorts', price: 649, description: 'Black split-hem shorts with an elastic waistband and orange trim.', sizes: ['S', 'M', 'L', 'XL'] },
+  'womens-training-set': { name: 'Women’s training set', price: 1099, description: 'Matching black racerback sports bra and high-waisted leggings.', sizes: ['XS', 'S', 'M', 'L', 'XL'] },
+  'drinking-flask': { name: 'Drinking flask', price: 699, description: 'Matte black stainless steel flask with a screw cap and carry loop.', sizes: ['650 mL'] },
+  'gym-towel': { name: 'Gym towel', price: 299, description: 'Black terry gym towel with orange trim and an embroidered wordmark.', sizes: ['One size'] },
+};
+const MERCH_VIEWS = ['product', 'idle', 'action'];
+const MERCH_PHOTO_ALT = {
+  'training-cap': { idle: 'Runner standing beside a track in the black training cap', action: 'Runner jogging in the black training cap' },
+  'gym-tee': { idle: 'Athlete standing in the black gym tee', action: 'Athlete doing a dumbbell curl in the black gym tee' },
+  'running-shorts': { idle: 'Runner standing on a track in the black running shorts', action: 'Runner mid-stride in the black running shorts' },
+  'womens-training-set': { idle: 'Athlete standing in the black two-piece training set', action: 'Athlete doing a reverse lunge in the black two-piece training set' },
+  'drinking-flask': { idle: 'Runner taking a seated hydration break with the black flask', action: 'Runner walking beside the track with the black flask' },
+  'gym-towel': { idle: 'Athlete sitting on a bench with the black gym towel', action: 'Athlete wiping his temple with the black gym towel while walking' },
+};
+const merchImage = (sku, view = 'product') => `assets/merch-${sku}${view === 'product' ? '' : '-' + view}.webp`;
+const validMerch = (sku, size) => Object.hasOwn(MERCH, sku) && MERCH[sku].sizes.includes(size);
+const cart = { singles: { strength: 0, recovery: 0, glow: 0 }, packs: [], merch: [] };
 // the fridge is remembered between pages
 try {
   const saved = JSON.parse(localStorage.getItem('vicola-cart') || 'null');
-  if (saved && saved.singles && Array.isArray(saved.packs)) Object.assign(cart, saved);
+  if (saved?.singles && Array.isArray(saved.packs)) {
+    cart.singles = saved.singles;
+    cart.packs = saved.packs;
+    if (Array.isArray(saved.merch)) {
+      cart.merch = saved.merch.filter(item => item && validMerch(item.sku, item.size)
+        && Number.isSafeInteger(item.quantity) && item.quantity > 0);
+    }
+  }
 } catch (e) {}
 const saveCart = () => { try { localStorage.setItem('vicola-cart', JSON.stringify(cart)); } catch (e) {} };
 const draft = { mode: 'random', flav: 'strength', cans: [] };
 const drawer = $('#drawer');
-const inlineShop = drawer.classList.contains('drawer--page');   // shop.html shows the fridge on the page
+const cartDialog = drawer instanceof HTMLDialogElement ? drawer : null;
+const shopCartBar = $('#shopCartBar');
+const shelfEl = $('#fridgeShelf');
+let shopCartScroll = null;
 const peso = n => '₱' + n.toLocaleString('en-PH');
 const randomCans = () => Array.from({ length: PACK_SIZE }, () => FLAVS[Math.random() * 3 | 0]);
 const counts = cans => FLAVS.map(k => cans.filter(c => c === k).length);
@@ -53,8 +81,38 @@ const packLabel = p => {
   return ['Your 8-pack', FLAVS.map((k, i) => c[i] && `${c[i]} ${NAME[k]}`).filter(Boolean).join(' · ')];
 };
 
+function cartSummary() {
+  const singles = FLAVS.reduce((n, k) => n + cart.singles[k], 0);
+  const cans = singles + cart.packs.length * PACK_SIZE;
+  const merchandise = cart.merch.reduce((n, item) => n + item.quantity, 0);
+  const total = singles * SINGLE + cart.packs.length * PACK
+    + cart.merch.reduce((n, item) => n + item.quantity * MERCH[item.sku].price, 0);
+  const parts = [];
+  if (cans || !merchandise) parts.push(`${cans} ${cans === 1 ? 'can' : 'cans'}`);
+  if (merchandise) parts.push(`${merchandise} merch ${merchandise === 1 ? 'item' : 'items'}`);
+  return { count: cans + merchandise, description: parts.join(' · '), total };
+}
+
+function changeMerch(sku, size, delta) {
+  if (!validMerch(sku, size)) return 0;
+  const line = cart.merch.find(item => item.sku === sku && item.size === size);
+  const quantity = (line?.quantity || 0) + delta;
+  if (quantity > 0) {
+    if (line) line.quantity = quantity;
+    else cart.merch.push({ sku, size, quantity });
+  } else if (line) {
+    cart.merch.splice(cart.merch.indexOf(line), 1);
+  }
+  render();
+  return Math.max(0, quantity);
+}
+
 function setTab(tab) {
-  $$('[data-shoptab]').forEach(b => b.classList.toggle('is-on', b.dataset.shoptab === tab));
+  $$('[data-shoptab]').forEach(b => {
+    const active = b.dataset.shoptab === tab;
+    b.classList.toggle('is-on', active);
+    if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(active));
+  });
   $$('[data-pane]').forEach(p => p.classList.toggle('is-on', p.dataset.pane === tab));
 }
 function setMode(mode, flav) {
@@ -65,26 +123,40 @@ function setMode(mode, flav) {
 }
 
 function render() {
-  const singles = FLAVS.reduce((n, k) => n + cart.singles[k], 0);
-  const cans = singles + cart.packs.length * PACK_SIZE;
-  const total = singles * SINGLE + cart.packs.length * PACK;
+  const { count, description, total } = cartSummary();
   saveCart();
-  $('#cartCount').textContent = cans;
-  $('#fridgeCount').textContent = cans + (cans === 1 ? ' can' : ' cans');
+  $('#cartCount').textContent = count;
+  $('#fridgeCount').textContent = description;
   $('#total').textContent = peso(total);
-  $('#checkout').disabled = cans === 0;
+  $('#checkout').disabled = count === 0;
+  if (shopCartBar) {
+    shopCartBar.hidden = count === 0;
+    $('#shopCartCount').textContent = description;
+    $('#shopCartTotal').textContent = peso(total);
+  }
 
   // fridge shelf
-  const shelf = [];
-  FLAVS.forEach(k => { for (let i = 0; i < cart.singles[k]; i++) shelf.push(k); });
-  cart.packs.forEach(p => shelf.push(...p.cans));
-  $('#fridgeShelf').innerHTML = shelf.slice(0, 34).map(k => `<img src="${IMG[k]}" alt="">`).join('');
+  if (shelfEl) {
+    const shelf = [];
+    FLAVS.forEach(k => { for (let i = 0; i < cart.singles[k]; i++) shelf.push(k); });
+    cart.packs.forEach(p => shelf.push(...p.cans));
+    shelfEl.innerHTML = shelf.slice(0, 34).map(k => `<img src="${IMG[k]}" alt="">`).join('');
+  }
 
   // single cans
-  FLAVS.forEach(k => ($(`[data-single-qty="${k}"]`).textContent = cart.singles[k]));
+  FLAVS.forEach(k => {
+    const quantity = $(`[data-single-qty="${k}"]`);
+    const status = $(`[data-shop-single-count="${k}"]`);
+    if (quantity) quantity.textContent = cart.singles[k];
+    if (status) status.textContent = cart.singles[k] ? `${cart.singles[k]} in cart` : '';
+  });
 
   // 8-pack builder
-  $$('[data-packmode]').forEach(b => b.classList.toggle('is-on', b.dataset.packmode === draft.mode));
+  $$('[data-packmode]').forEach(b => {
+    const active = b.dataset.packmode === draft.mode;
+    b.classList.toggle('is-on', active);
+    if (shopCartBar) b.setAttribute('aria-pressed', String(active));
+  });
   $('#slots').innerHTML = Array.from({ length: PACK_SIZE }, (_, i) => {
     const k = draft.cans[i];
     return `<div class="slot${k ? '' : ' is-empty'}">${k ? `<img src="${IMG[k]}" alt="${NAME[k]}"${draft.mode === 'custom' ? ` data-slot="${i}" title="Tap to take it out"` : ''}>` : '<span>+</span>'}</div>`;
@@ -114,21 +186,41 @@ function render() {
       <div class="qty qty--sm"><button data-pack-dec="${key}" aria-label="One less">−</button><b>${ps.length}</b><button data-pack-inc="${key}" aria-label="One more">+</button></div>
       <span class="ln-price">${peso(ps.length * PACK)}</span></li>`);
   });
-  $('#basket').innerHTML = lines.join('') || '<li class="basket__empty">Nothing in your fridge yet.</li>';
+  cart.merch.forEach(({ sku, size, quantity }) => {
+    const { name, price } = MERCH[sku];
+    lines.push(`<li class="basket__merch"><img src="${merchImage(sku)}" alt=""><p>${name}<small>${size}</small></p>
+      <div class="qty qty--sm">
+        <button type="button" data-merch-delta="-1" data-merch-sku="${sku}" data-merch-size="${size}" aria-label="One less ${name}, ${size}">−</button>
+        <b>${quantity}</b>
+        <button type="button" data-merch-delta="1" data-merch-sku="${sku}" data-merch-size="${size}" aria-label="One more ${name}, ${size}">+</button>
+      </div>
+      <span class="ln-price">${peso(quantity * price)}</span></li>`);
+  });
+  $('#basket').innerHTML = lines.join('') || '<li class="basket__empty">Your cart is empty.</li>';
 }
 
 function bump() { const c = $('#cartCount'); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 300); }
 function openFridge(tab, mode) {
+  if (cartDialog && !cartDialog.open) shopCartScroll = window.scrollY;
   $('#cheers').hidden = true;
   if (tab) setTab(tab);
   if (mode) setMode(mode); else render();
-  if (inlineShop) { lenis.scrollTo(drawer, { offset: -90, duration: 1.2 }); return; }
   drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false'); lenis.stop();
+  if (cartDialog && !cartDialog.open) cartDialog.showModal();
+}
+function resetDrawer() {
+  drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); lenis.start();
+  if (shopCartScroll !== null) {
+    lenis.scrollTo(shopCartScroll, { immediate: true });
+    shopCartScroll = null;
+    if (document.activeElement === document.body) $('.nav__fridge').focus({ preventScroll: true });
+  }
 }
 function closeFridge() {
-  if (inlineShop) { $('#cheers').hidden = true; return; }
-  drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); lenis.start();
+  if (cartDialog?.open) cartDialog.close();
+  else resetDrawer();
 }
+cartDialog?.addEventListener('close', resetDrawer);
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button, [data-slot], [data-close-fridge]');
@@ -142,6 +234,7 @@ document.addEventListener('click', e => {
   else if (d.packmode) setMode(d.packmode);
   else if (d.singleInc) { cart.singles[d.singleInc]++; bump(); render(); }
   else if (d.singleDec) { cart.singles[d.singleDec] = Math.max(0, cart.singles[d.singleDec] - 1); render(); }
+  else if (d.merchDelta) changeMerch(d.merchSku, d.merchSize, Number(d.merchDelta));
   else if (d.pick) {
     if (draft.mode === 'same') setMode('same', d.pick);
     else if (draft.cans.length < PACK_SIZE) { draft.cans.push(d.pick); render(); }
@@ -157,19 +250,136 @@ $('#packAlt').addEventListener('click', () => setMode(draft.mode));
 $('#packAdd').addEventListener('click', () => {
   cart.packs.push({ mode: draft.mode, cans: [...draft.cans] }); bump();
   if (draft.mode !== 'same') setMode(draft.mode); else render();
+  $('#shopPackStatus')?.replaceChildren('8-pack added to cart');
 });
 $('#checkout').addEventListener('click', () => {
-  const singles = FLAVS.reduce((n, k) => n + cart.singles[k], 0);
-  const cans = singles + cart.packs.length * PACK_SIZE, total = singles * SINGLE + cart.packs.length * PACK;
+  const { description, total } = cartSummary();
   const id = 'VC-' + new Date().getFullYear().toString().slice(2) + '12-' + (1000 + Math.random() * 9000 | 0);
-  $('#cheersText').textContent = `Order ${id} is in. ${cans} ${cans === 1 ? 'can' : 'cans'} · ${peso(total)}.`;
-  FLAVS.forEach(k => (cart.singles[k] = 0)); cart.packs = []; render();
+  $('#cheersText').textContent = `${cartDialog ? 'Demo order' : 'Order'} ${id} is in. ${description} · ${peso(total)}.`;
+  FLAVS.forEach(k => (cart.singles[k] = 0)); cart.packs = []; cart.merch = []; render();
   $('#cheers').hidden = false;
-  gsap.from('.cheers > *', { y: 30, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'power3.out' });
-  gsap.from('.cheers__cans img', { y: 120, rotation: i => (i - 1) * 25, stagger: 0.08, duration: 0.9, ease: 'back.out(1.6)' });
+  if (cartDialog) {
+    $('#cheers [data-close-fridge]').focus();
+  } else {
+    gsap.from('.cheers > *', { y: 30, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'power3.out' });
+    gsap.from('.cheers__cans img', { y: 120, rotation: i => (i - 1) * 25, stagger: 0.08, duration: 0.9, ease: 'back.out(1.6)' });
+  }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFridge(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cartDialog) closeFridge(); });
 setMode('random');
+
+const merchCatalog = $('#merchCatalog');
+if (merchCatalog) {
+  merchCatalog.innerHTML = Object.entries(MERCH).map(([sku, item]) => `
+    <li class="merch-card">
+      <div class="merch-card__gallery" data-merch-gallery="${sku}">
+        <div class="merch-card__track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${item.name} photos" data-lenis-prevent-touch>
+          ${MERCH_VIEWS.map(view => `<img class="merch-card__image" src="${merchImage(sku, view)}" alt="${MERCH_PHOTO_ALT[sku][view] ?? `${item.name} with the Vitcola logo`}" width="900" height="900" loading="lazy" decoding="async" draggable="false">`).join('')}
+        </div>
+        <button class="merch-card__arrow merch-card__arrow--prev" type="button" data-gallery-step="-1" aria-label="Previous ${item.name} photo"><span aria-hidden="true">‹</span></button>
+        <button class="merch-card__arrow merch-card__arrow--next" type="button" data-gallery-step="1" aria-label="Next ${item.name} photo"><span aria-hidden="true">›</span></button>
+        <div class="merch-card__playback">
+          <span class="merch-card__position" aria-hidden="true">1 / ${MERCH_VIEWS.length}</span>
+          <button class="merch-card__pause" type="button" aria-label="Pause slideshow"><span aria-hidden="true">Ⅱ</span></button>
+        </div>
+      </div>
+      <div class="merch-card__title"><h3>${item.name}</h3><p>${peso(item.price)}</p></div>
+      <p class="merch-card__description">${item.description}</p>
+      <form class="merch-card__form" data-merch-product="${sku}">
+        <div class="merch-card__actions">
+          ${item.sizes.length > 1 ? `<label class="merch-card__size">
+            <span class="merch-card__sr-only">${item.name} size</span>
+            <select name="size" required>
+              <option value="" selected disabled>Size</option>
+              ${item.sizes.map(size => `<option value="${size}">${size}</option>`).join('')}
+            </select>
+          </label>` : `<span class="merch-card__fit">${item.sizes[0]}</span>`}
+          <button class="cta cta--sm" type="submit" aria-label="Add ${item.name} to cart">Add to cart <span class="cta__arrow" aria-hidden="true">+</span></button>
+        </div>
+        <p class="merch-card__status" role="status"></p>
+      </form>
+    </li>`).join('');
+
+  const galleries = new Map();
+  const interval = 5000;
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      const gallery = galleries.get(entry.target);
+      gallery.visible = entry.intersectionRatio >= 0.55;
+      gallery.nextAt = performance.now() + interval;
+    });
+  }, { threshold: 0.55 });
+
+  $$('[data-merch-gallery]', merchCatalog).forEach(gallery => {
+    const track = $('.merch-card__track', gallery);
+    const position = $('.merch-card__position', gallery);
+    const pause = $('.merch-card__pause', gallery);
+    const slideCount = track.children.length;
+    const state = { visible: false, hovered: false, paused: reduced, playWhileFocused: false, nextAt: 0 };
+    const currentSlide = () => Math.min(slideCount - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth)));
+    const delay = () => { state.nextAt = performance.now() + interval; };
+    const step = direction => {
+      const current = currentSlide();
+      const next = (current + direction + slideCount) % slideCount;
+      track.scrollTo({ left: next * track.clientWidth, behavior: reduced || Math.abs(next - current) > 1 ? 'auto' : 'smooth' });
+      delay();
+    };
+    const updatePause = () => {
+      $('span', pause).textContent = state.paused ? '▶' : 'Ⅱ';
+      pause.setAttribute('aria-label', state.paused ? 'Play slideshow' : 'Pause slideshow');
+    };
+    pause.addEventListener('click', () => {
+      state.paused = !state.paused;
+      state.playWhileFocused = !state.paused;
+      updatePause();
+      delay();
+    });
+    $$('[data-gallery-step]', gallery).forEach(button => {
+      button.addEventListener('click', () => step(Number(button.dataset.galleryStep)));
+    });
+    track.addEventListener('scroll', () => { position.textContent = `${currentSlide() + 1} / ${slideCount}`; }, { passive: true });
+    track.addEventListener('pointerdown', delay, { passive: true });
+    track.addEventListener('wheel', event => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) delay();
+    }, { passive: true });
+    track.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      step(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    gallery.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') state.hovered = true; });
+    gallery.addEventListener('pointerleave', () => { state.hovered = false; delay(); });
+    gallery.addEventListener('focusout', () => {
+      state.playWhileFocused = false;
+      delay();
+    });
+    updatePause();
+    state.step = step;
+    galleries.set(gallery, state);
+    observer.observe(gallery);
+  });
+  window.setInterval(() => {
+    if (document.hidden || drawer.classList.contains('is-open')) return;
+    const now = performance.now();
+    galleries.forEach((state, gallery) => {
+      const canPlayWithFocus = state.playWhileFocused || !gallery.contains(document.activeElement);
+      if (state.visible && !state.hovered && !state.paused && canPlayWithFocus && now >= state.nextAt) {
+        state.step(1);
+      }
+    });
+  }, 250);
+
+  merchCatalog.addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.target;
+    const sku = form.dataset.merchProduct;
+    const size = new FormData(form).get('size') ?? MERCH[sku].sizes[0];
+    const quantity = changeMerch(sku, size, 1);
+    if (!quantity) return;
+    bump();
+    $('.merch-card__status', form).replaceChildren('Added to cart');
+  });
+}
 
 
 /* =========================================================
@@ -261,13 +471,6 @@ if (!reduced) {
   from('.review', { y: 180, x: i => [140, 0, -140][i % 3], rotation: i => [-16, 0, 16][i % 3], autoAlpha: 0, stagger: 0.1, duration: 1.1, ease: 'power3.out' }, '.proof__grid', 'top 88%');
   from('.review__stars', { scale: 0, autoAlpha: 0, stagger: 0.1, duration: 0.6, ease: 'back.out(3)', delay: 0.4 }, '.proof__grid', 'top 88%');
   if (ok('.proof__tag')) gsap.fromTo('.proof__tag b', { letterSpacing: '0.4em', autoAlpha: 0.2 }, { letterSpacing: '0em', autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: '.proof__tag', start: 'top 95%', end: 'top 65%', scrub: true } });
-
-  // shop: the order panel and cards rise in
-  from('.shop-grid .prod-mini', { y: 70, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out' }, '.shop-grid', 'top 88%');
-  const linkedItem = document.getElementById(location.hash.slice(1));
-  if (!linkedItem?.matches('.shop .row')) {
-    from('.drawer--page .drawer__panel', { y: 80, autoAlpha: 0, duration: 1, ease: 'power3.out' }, '.drawer--page', 'top 90%');
-  }
 
   // where to buy: cards rise, store logos pop onto their tiles
   from('.buy__card', { y: 90, autoAlpha: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out' }, '.buy__grid', 'top 88%');

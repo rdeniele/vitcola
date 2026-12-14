@@ -7,13 +7,13 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
-<meta name="description" content="Order Vitcola single cans or 8-packs online, find stores near you, or ask about bulk and event orders.">
+<meta name="description" content="Shop Vitcola cans, 8-packs and sports merch, or ask about bulk and event orders.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261215c">
+<link rel="stylesheet" href="styles.css?v=20261215l">
 </head>
-<body class="page">
+<body class="page shop-page">
 
 <!-- ============ NAV ============ -->
 <header class="nav">
@@ -24,126 +24,105 @@
     <a href="products.html">Products</a>
     <a href="shop.html" aria-current="page">Shop</a>
   </nav>
-  <button class="nav__fridge" data-open-fridge>Fridge <span class="nav__count" id="cartCount">0</span></button>
+  <button class="nav__fridge" type="button" data-open-fridge>Cart <span class="nav__count" id="cartCount">0</span></button>
   <button class="nav__menu" id="navMenu" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu"><i></i><i></i></button>
 </header>
 
 <main id="top">
 
-<!-- ============ PAGE HEAD ============ -->
-<section class="page-head page-head--shop">
-  <div class="page-head__text">
-    <p class="kicker"><span class="dot"></span> Shop</p>
-    <h1 class="attract">Stock your<br><em>fridge.</em></h1>
-    <p class="copy copy--lg">Single cans or an 8-pack, mixed any way you like. Your fridge stays saved while you look around the site.</p>
+<!-- ============ SHOP CATALOG ============ -->
+<header class="shop-intro">
+  <div class="shop-catalog__inner">
+    <h1 class="attract">Shop Vitcola</h1>
+    <nav class="shop-intro__links" aria-label="Shop categories">
+      <a href="#order" data-native-scroll>Drinks</a>
+      <a href="#merch" data-native-scroll>Training gear</a>
+    </nav>
+  </div>
+</header>
+
+<section class="shop-drinks" id="order" aria-labelledby="drinks-title">
+  <div class="shop-catalog__inner">
+    <div class="shop-drinks__head">
+      <h2 class="attract attract--sec" id="drinks-title">Drinks</h2>
+      <div class="seg shop-drinks__tabs" role="group" aria-label="Drink options">
+        <button type="button" class="seg__btn is-on" data-shoptab="single" aria-pressed="true" aria-controls="shop-singles">Single cans</button>
+        <button type="button" class="seg__btn" data-shoptab="pack" aria-pressed="false" aria-controls="shop-packs">8-packs</button>
+      </div>
+    </div>
+
+    <div class="pane is-on" data-pane="single" id="shop-singles">
+      <div class="shop-drinks__grid">
+        <article class="drink-card drink-card--strength" id="buy-strength">
+          <div class="drink-card__art"><img src="assets/can-strength-front.webp?v=3" alt="Vitcola Strength can"></div>
+          <div class="merch-card__title"><h3>Strength</h3><p>₱55</p></div>
+          <p class="merch-card__description">Before you train</p>
+          <div class="merch-card__actions">
+            <button type="button" class="cta cta--sm" data-single-inc="strength" aria-label="Add Strength to cart">Add to cart <span class="cta__arrow" aria-hidden="true">+</span></button>
+            <span class="merch-card__status" data-shop-single-count="strength" role="status"></span>
+          </div>
+        </article>
+        <article class="drink-card drink-card--recovery" id="buy-recovery">
+          <div class="drink-card__art"><img src="assets/can-recovery-front.webp?v=3" alt="Vitcola Recovery can"></div>
+          <div class="merch-card__title"><h3>Recovery</h3><p>₱55</p></div>
+          <p class="merch-card__description">After you train</p>
+          <div class="merch-card__actions">
+            <button type="button" class="cta cta--sm" data-single-inc="recovery" aria-label="Add Recovery to cart">Add to cart <span class="cta__arrow" aria-hidden="true">+</span></button>
+            <span class="merch-card__status" data-shop-single-count="recovery" role="status"></span>
+          </div>
+        </article>
+        <article class="drink-card drink-card--glow" id="buy-glow">
+          <div class="drink-card__art"><img src="assets/can-glow-front.webp?v=3" alt="Vitcola Glow can"></div>
+          <div class="merch-card__title"><h3>Glow</h3><p>₱55</p></div>
+          <p class="merch-card__description">Any time of day</p>
+          <div class="merch-card__actions">
+            <button type="button" class="cta cta--sm" data-single-inc="glow" aria-label="Add Glow to cart">Add to cart <span class="cta__arrow" aria-hidden="true">+</span></button>
+            <span class="merch-card__status" data-shop-single-count="glow" role="status"></span>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="pane shop-drinks__packs" data-pane="pack" id="shop-packs">
+      <div class="seg seg--sm" role="group" aria-label="8-pack flavours">
+        <button type="button" class="seg__btn is-on" data-packmode="random">Random mix</button>
+        <button type="button" class="seg__btn" data-packmode="same">One flavour</button>
+        <button type="button" class="seg__btn" data-packmode="custom">Build your own</button>
+      </div>
+      <p class="pack__hint" id="packHint"></p>
+      <div class="slots" id="slots"></div>
+      <div class="picks" id="picks">
+        <button type="button" data-pick="strength"><img src="assets/can-strength-front.webp?v=3" alt=""><span>Strength</span></button>
+        <button type="button" data-pick="recovery"><img src="assets/can-recovery-front.webp?v=3" alt=""><span>Recovery</span></button>
+        <button type="button" data-pick="glow"><img src="assets/can-glow-front.webp?v=3" alt=""><span>Glow</span></button>
+      </div>
+      <div class="pack__actions">
+        <button type="button" class="link" id="packAlt"></button>
+        <span class="merch-card__status" id="shopPackStatus" role="status"></span>
+        <button type="button" class="cta cta--sm" id="packAdd">Add 8-pack · ₱399</button>
+      </div>
+    </div>
   </div>
 </section>
+<!-- ============ SPORTS MERCH ============ -->
+<section class="merch" id="merch" aria-labelledby="merch-title">
+  <div class="merch__inner">
+    <div class="merch__head">
+      <h2 class="attract attract--sec" id="merch-title">Vitcola gear</h2>
 
-<!-- ============ ORDER ONLINE ============ -->
-<section class="shop" id="order">
-  <div class="shop__fridge">
-    <div class="drawer drawer--page" id="drawer">
-      <aside class="drawer__panel" aria-label="Your fridge">
-        <div class="drawer__top">
-          <h2>Your fridge <small id="fridgeCount">0 cans</small></h2>
-          <button class="drawer__x" data-close-fridge aria-label="Close">×</button>
-        </div>
-        <div class="fridge" id="fridgeShelf"></div>
-
-        <div class="seg" role="tablist">
-          <button class="seg__btn is-on" data-shoptab="single" role="tab">Single cans<small>₱55 each</small></button>
-          <button class="seg__btn" data-shoptab="pack" role="tab">8-Pack<small>₱399 · save ₱41</small></button>
-        </div>
-
-        <div class="pane is-on" data-pane="single">
-            <div class="row" id="buy-strength">
-              <img src="assets/can-strength-front.webp?v=3" alt="">
-              <p class="row__name">Strength<small>Pre-workout</small></p>
-              <p class="row__price">₱55</p>
-              <div class="qty"><button data-single-dec="strength" aria-label="One less Strength">−</button><b data-single-qty="strength">0</b><button data-single-inc="strength" aria-label="One more Strength">+</button></div>
-            </div>
-            <div class="row" id="buy-recovery">
-              <img src="assets/can-recovery-front.webp?v=3" alt="">
-              <p class="row__name">Recovery<small>Post-workout</small></p>
-              <p class="row__price">₱55</p>
-              <div class="qty"><button data-single-dec="recovery" aria-label="One less Recovery">−</button><b data-single-qty="recovery">0</b><button data-single-inc="recovery" aria-label="One more Recovery">+</button></div>
-            </div>
-            <div class="row" id="buy-glow">
-              <img src="assets/can-glow-front.webp?v=3" alt="">
-              <p class="row__name">Glow<small>Drink anytime</small></p>
-              <p class="row__price">₱55</p>
-              <div class="qty"><button data-single-dec="glow" aria-label="One less Glow">−</button><b data-single-qty="glow">0</b><button data-single-inc="glow" aria-label="One more Glow">+</button></div>
-            </div>
-        </div>
-
-        <div class="pane" data-pane="pack">
-          <div class="seg seg--sm">
-            <button class="seg__btn is-on" data-packmode="random">Random 8</button>
-            <button class="seg__btn" data-packmode="same">8 of one</button>
-            <button class="seg__btn" data-packmode="custom">Choose your 8</button>
-          </div>
-          <p class="pack__hint" id="packHint"></p>
-          <div class="slots" id="slots"></div>
-          <div class="picks" id="picks"><button data-pick="strength"><img src="assets/can-strength-front.webp?v=3" alt=""><span>Strength</span></button><button data-pick="recovery"><img src="assets/can-recovery-front.webp?v=3" alt=""><span>Recovery</span></button><button data-pick="glow"><img src="assets/can-glow-front.webp?v=3" alt=""><span>Glow</span></button></div>
-          <div class="pack__actions">
-            <button class="link" id="packAlt"></button>
-            <button class="cta cta--sm" id="packAdd">Add 8-pack · ₱399</button>
-          </div>
-        </div>
-
-        <ul class="basket" id="basket"></ul>
-
-        <div class="drawer__foot" id="drawerFoot">
-          <div class="total"><span>Total</span><b id="total">₱0</b></div>
-          <button class="cta cta--block" id="checkout" disabled>Checkout <span class="cta__arrow">→</span></button>
-        </div>
-
-        <div class="cheers" id="cheers" hidden>
-          <div class="cheers__cans">
-            <img src="assets/can-recovery-tilt.webp?v=3" alt=""><img src="assets/can-strength-tilt.webp?v=3" alt=""><img src="assets/can-glow-tilt.webp?v=3" alt="">
-          </div>
-          <h3>Cheers.</h3>
-          <p id="cheersText"></p>
-          <p class="footer__small">Concept demo. No real order was placed.</p>
-          <button class="cta" data-close-fridge>Keep shopping</button>
-        </div>
-      </aside>
     </div>
+    <ul class="merch__grid" id="merchCatalog"></ul>
+    <noscript><p>Enable JavaScript to browse and add merch to your cart.</p></noscript>
   </div>
-  <aside class="shop__side">
-    <div class="shop__card">
-      <h3>How it works</h3>
-      <ol class="shop__steps">
-        <li><b>1</b>Pick single cans, or build an 8-pack: random, 8 of one, or your own mix.</li>
-        <li><b>2</b>Check your fridge and the total.</li>
-        <li><b>3</b>Check out. We deliver in 2–4 days.</li>
-      </ol>
-    </div>
-    <div class="shop__card shop__card--price">
-      <h3>Prices</h3>
-      <p><span>Single can</span><b>₱55</b></p>
-      <p><span>8-pack</span><b>₱399</b></p>
-      <p class="shop__save">Save ₱41 with every 8-pack</p>
-    </div>
-    <div class="shop__card">
-      <h3>Delivery &amp; returns</h3>
-      <p class="shop__small">Metro Manila and Metro Cebu in 2–4 days. If a can arrives dented or leaking, send a photo within 7 days and we'll replace it.</p>
-    </div>
-  </aside>
 </section>
 
 <!-- ============ PURCHASE INFORMATION ============ -->
 <section class="buy" id="buy">
   <div class="sec-head">
-    <p class="kicker"><span class="dot"></span> Where to buy</p>
+    <p class="kicker">Where to buy</p>
     <h2 class="attract attract--sec">Grab it<br>near you.</h2>
   </div>
   <div class="buy__grid">
-    <div class="buy__card">
-      <h3>Order online</h3>
-      <p>Single cans <b>₱55</b> · 8-pack <b>₱399</b>. Mix any flavours. Delivery within Metro Manila and Metro Cebu.</p>
-      <a class="cta cta--sm" href="#order">Order above <span class="cta__arrow">↑</span></a>
-    </div>
     <div class="buy__card">
       <h3>In stores</h3>
       <p>Look for the slim cans in the chilled aisle.</p>
@@ -166,7 +145,7 @@
 <section class="contact" id="contact">
   <div class="contact__side">
     <div class="sec-head">
-      <p class="kicker"><span class="dot"></span> Contact us</p>
+      <p class="kicker">Contact us</p>
       <h2 class="attract attract--sec">Let's stock<br>your <em>fridge.</em></h2>
     </div>
     <p class="copy copy--lg">Big order, a team to fuel or an event to cool down? Pick what you need and we'll get back within one business day.</p>
@@ -219,7 +198,7 @@
 <!-- ============ FAQ ============ -->
 <section class="faq" id="faq">
   <div class="sec-head">
-    <p class="kicker"><span class="dot"></span> FAQ</p>
+    <p class="kicker">FAQ</p>
     <h2 class="attract attract--sec">Good<br>questions.</h2>
   </div>
   <div class="faq__list">
@@ -229,7 +208,7 @@
     <details><summary>Is it high in sugar?</summary><p>Each can uses natural cane sugar for quick fuel during activity. Enjoy it as part of a balanced diet, up to 2 cans a day.</p></details>
     <details><summary>How should I store it, and how long does it last?</summary><p>Keep unopened cans somewhere cool and out of direct sunlight. Best before 12 months from production (date on the bottom of the can). Best served chilled. Once opened, drink it the same day.</p></details>
     <details><summary>How do shipping and returns work?</summary><p>Online orders ship within Metro Manila and Metro Cebu in 2–4 days. If a can arrives dented or leaking, send us a photo within 7 days and we'll replace it.</p></details>
-    <details><summary>Where can I buy it?</summary><p>Online through the fridge on this site, and in the chilled aisle at 7-Eleven, Watsons, Ayala Malls and SM.</p></details>
+    <details><summary>Where can I buy it?</summary><p>Online through the cart on this site, and in the chilled aisle at 7-Eleven, Watsons, Ayala Malls and SM.</p></details>
   </div>
 </section>
 
@@ -242,10 +221,15 @@
       <p>Taste the vitality in every sip.</p>
     </div>
     <nav class="footer__cols" aria-label="Footer">
-      <div><h4>Shop</h4><a href="products.html">Products</a><a href="shop.html">Shop online</a><a href="shop.html#buy">Where to buy</a><button data-open-fridge>Fridge</button></div>
+      <div><h4>Shop</h4><a href="products.html">Products</a><a href="#merch" data-native-scroll>Sports merch</a><a href="shop.html#buy">Where to buy</a><button type="button" data-open-fridge>View cart</button></div>
       <div><h4>Brand</h4><a href="index.html">Home</a><a href="about.html">About us</a><a href="about.html#team">The team</a><a href="shop.html#faq">FAQ</a></div>
       <div><h4>Contact</h4><a href="mailto:info@vitcola.com">info@vitcola.com</a><a href="shop.html#contact">Order &amp; event form</a><span>Mon–Fri · 9 AM–6 PM</span><span>Metro Manila, Philippines</span></div>
-      <div><h4>Follow</h4><a href="#" aria-label="Vitcola on Instagram">Instagram</a><a href="#" aria-label="Vitcola on TikTok">TikTok</a><a href="#" aria-label="Vitcola on Facebook">Facebook</a></div>
+      <div>
+        <h4>Follow</h4>
+        <a href="https://www.instagram.com/">Instagram</a>
+        <a href="https://www.tiktok.com/">TikTok</a>
+        <a href="https://www.facebook.com/">Facebook</a>
+      </div>
     </nav>
   </div>
   <div class="footer__bottom">
@@ -254,9 +238,33 @@
   </div>
 </footer>
 
+<button type="button" class="cta cta--sm shop-cart-bar" id="shopCartBar" data-open-fridge hidden>
+  <span>View cart <small id="shopCartCount">0 items</small></span>
+  <span class="shop-cart-bar__price"><b id="shopCartTotal">₱0</b><span class="cta__arrow" aria-hidden="true">→</span></span>
+</button>
+
+<dialog class="drawer shop-cart" id="drawer" aria-labelledby="shopCartTitle" data-lenis-prevent>
+  <div class="drawer__scrim" data-close-fridge></div>
+  <div class="drawer__panel">
+    <div class="drawer__top">
+      <div><h2 id="shopCartTitle">Your cart</h2><small id="fridgeCount">0 items</small></div>
+      <button type="button" class="drawer__x" data-close-fridge aria-label="Close cart" autofocus>×</button>
+    </div>
+    <ul class="basket" id="basket"></ul>
+    <div class="drawer__foot" id="drawerFoot">
+      <div class="total"><span>Total</span><b id="total">₱0</b></div>
+      <button type="button" class="cta cta--block" id="checkout" disabled>Demo checkout <span class="cta__arrow" aria-hidden="true">→</span></button>
+    </div>
+    <div class="cheers" id="cheers" hidden>
+      <h3>Cheers.</h3>
+      <p id="cheersText" role="status"></p>
+      <button type="button" class="cta" data-close-fridge>Keep shopping</button>
+    </div>
+  </div>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="common.js?v=20261215c"></script>
+<script src="common.js?v=20261215l"></script>
 </body>
 </html>
