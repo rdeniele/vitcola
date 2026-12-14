@@ -1,6 +1,6 @@
 /* =========================================================
    Vi+Cola — home page scroll engine (loads after common.js)
-   liquid canvas, the can, the pinned stage, athletes, numbers, final
+   liquid canvas, the can, the pinned stage, product posters
    ========================================================= */
 
 /* =========================================================
@@ -474,45 +474,51 @@ function intro() {
 }
 
 /* =========================================================
-   ATHLETES — horizontal track
+   PRODUCT POSTERS — horizontal track on desktop
    ========================================================= */
-const track = $('#track'), aPin = $('.athletes__pin');
-const hScroll = () => Math.max(0, aPin.scrollWidth - vw());
-const hTween = gsap.to(['.athletes__intro', track], { x: () => -hScroll(), ease: 'none' });
-ScrollTrigger.create({
-  trigger: '#athletes', pin: aPin, start: 'top top',
-  end: () => '+=' + hScroll(), scrub: 0.8, animation: hTween, invalidateOnRefresh: true,
-  onUpdate: s => gsap.set('#trackBar', { scaleX: s.progress }),
-});
-$$('.moment').forEach(m => {
-  const img = $('.moment__img img', m);
-  gsap.fromTo(img, { xPercent: -3 }, { xPercent: 3, ease: 'none', scrollTrigger: { trigger: m, containerAnimation: hTween, start: 'left right', end: 'right left', scrub: true } });
-  gsap.from($$('.moment__text > *', m), { y: 40, autoAlpha: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: m, containerAnimation: hTween, start: 'left 70%' } });
-});
-gsap.from('.athletes__intro > *', { y: 60, autoAlpha: 0, stagger: 0.1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#athletes', start: 'top 70%' } });
+gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+  const strip = $('#posters');
+  const pin = $('.poster-strip__pin', strip);
+  const intro = $('.poster-strip__intro', strip);
+  const carousel = $('.poster-strip__carousel', strip);
+  const viewport = $('.poster-strip__viewport', strip);
+  const track = $('.poster-strip__track', strip);
+  const progress = $('.poster-strip__progress span', strip);
+  strip.classList.add('poster-strip--pinned');
+  viewport.scrollLeft = 0;
 
-/* =========================================================
-   NUMBERS, MARQUEE, FINAL
-   ========================================================= */
-$$('.num b').forEach(b => {
-  const to = +b.dataset.count, suf = b.dataset.suffix || '', o = { v: 0 };
-  ScrollTrigger.create({
-    trigger: b, start: 'top 85%', once: true,
-    onEnter: () => gsap.to(o, { v: to, duration: 1.6, ease: 'power3.out', onUpdate: () => (b.textContent = Math.round(o.v) + suf) }),
+  const travel = () => Math.max(0, carousel.offsetLeft + track.offsetWidth - pin.clientWidth);
+  const animation = gsap.to([intro, track], { x: () => -travel(), ease: 'none' });
+  const showProgress = gsap.quickSetter(progress, 'scaleX');
+  const scroll = ScrollTrigger.create({
+    trigger: strip, pin, start: 'top top', end: () => '+=' + travel(),
+    scrub: 0.8, animation, invalidateOnRefresh: true,
+    onUpdate: ({ progress }) => showProgress(progress),
   });
-  b.textContent = '0' + suf;
+
+  $$('.campaign-poster', track).forEach(card => {
+    gsap.from($('.campaign-poster__copy', card), {
+      y: 28, duration: 0.7, ease: 'power3.out',
+      scrollTrigger: { trigger: card, containerAnimation: animation, start: 'left 72%' },
+    });
+  });
+
+  const revealFocusedLink = ({ target }) => {
+    const card = target.closest('.campaign-poster');
+    if (!card) return;
+    const control = target.getBoundingClientRect();
+    const area = pin.getBoundingClientRect();
+    if (control.left >= area.left && control.right <= area.right) return;
+    const offset = carousel.offsetLeft + card.offsetLeft - (pin.clientWidth - card.offsetWidth) / 2;
+    lenis.scrollTo(scroll.start + gsap.utils.clamp(0, travel(), offset), { immediate: true });
+    scroll.getTween()?.progress(1);
+  };
+  viewport.addEventListener('focusin', revealFocusedLink);
+  return () => {
+    viewport.removeEventListener('focusin', revealFocusedLink);
+    strip.classList.remove('poster-strip--pinned');
+  };
 });
-gsap.from('.num', { y: 60, autoAlpha: 0, stagger: 0.1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.numbers', start: 'top 75%' } });
-
-const mq = gsap.to('#marquee', { xPercent: -50, duration: 22, ease: 'none', repeat: -1 });
-lenis.on('scroll', e => { mq.timeScale(1 + Math.min(Math.abs(e.velocity) / 8, 4) * Math.sign(e.velocity || 1)); });
-
-gsap.set('.fc', { xPercent: -50, yPercent: -50 });
-const ftl = gsap.timeline({ scrollTrigger: { trigger: '#final', start: 'top 80%', end: 'center center', scrub: 1 } });
-ftl.fromTo('.fc--s', { y: vh() * 0.6, rotation: 30 }, { y: 0, rotation: -6, ease: 'power2.out' }, 0)
-  .fromTo('.fc--r', { y: vh() * 0.8, x: 0, rotation: 40 }, { y: vh() * 0.04, x: -vw() * 0.11, rotation: -22, ease: 'power2.out' }, 0.05)
-  .fromTo('.fc--g', { y: vh() * 0.8, x: 0, rotation: 20 }, { y: vh() * 0.04, x: vw() * 0.11, rotation: 10, ease: 'power2.out' }, 0.1)
-  .from('.final__text > *', { y: 80, autoAlpha: 0, stagger: 0.12, ease: 'power3.out' }, 0.1);
 
 /* =========================================================
    BOOT

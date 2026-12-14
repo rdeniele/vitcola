@@ -18,7 +18,7 @@ lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add(t => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
 
-$$('a[href^="#"]:not([data-jump])').forEach(a => a.addEventListener('click', e => {
+$$('a[href^="#"]:not([data-jump], [data-native-scroll])').forEach(a => a.addEventListener('click', e => {
   const href = a.getAttribute('href'); if (href.length < 2) { e.preventDefault(); return; }   // placeholder links (#)
   const target = $(href); if (!target) return;
   e.preventDefault(); lenis.scrollTo(target, { duration: 1.6 });
@@ -224,15 +224,6 @@ if (!reduced) {
   });
   from('.page-head .copy', { y: 30, autoAlpha: 0, duration: 0.8, delay: 0.3, ease: 'power3.out' }, '.page-head', 'top 90%');
 
-  // numbers: the big figures tilt up as they count
-  from('.num b', { rotationX: -80, transformOrigin: '50% 100%', transformPerspective: 600, stagger: 0.1, duration: 1, ease: 'back.out(1.6)' }, '.numbers__grid', 'top 80%');
-
-  // home: campaign video and posters
-  from('.ad-video', { y: 80, scale: 0.94, autoAlpha: 0, duration: 1, ease: 'power3.out' }, '.ad-video', 'top 88%');
-  from('.ad-intro', { y: 100, rotation: -3, autoAlpha: 0, duration: 1.1, ease: 'power3.out' }, '.ad-intro', 'top 88%');
-  from('.ad-intro__text > *', { x: 60, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out' }, '.ad-intro', 'top 75%');
-  from('.ad-poster', { y: 160, rotation: i => [-8, 0, 8][i % 3], autoAlpha: 0, stagger: 0.12, duration: 1.1, ease: 'power3.out' }, '.ad-grid', 'top 88%');
-
   // about: story, mission and vision, values, team
   from('.story__body > *', { y: 40, autoAlpha: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out' }, '.story__body');
   from('.story__year', { scale: 0.5, rotation: -10, autoAlpha: 0, duration: 1, ease: 'back.out(1.8)' }, '.story');
@@ -273,7 +264,10 @@ if (!reduced) {
 
   // shop: the order panel and cards rise in
   from('.shop-grid .prod-mini', { y: 70, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out' }, '.shop-grid', 'top 88%');
-  from('.drawer--page .drawer__panel', { y: 80, autoAlpha: 0, duration: 1, ease: 'power3.out' }, '.drawer--page', 'top 90%');
+  const linkedItem = document.getElementById(location.hash.slice(1));
+  if (!linkedItem?.matches('.shop .row')) {
+    from('.drawer--page .drawer__panel', { y: 80, autoAlpha: 0, duration: 1, ease: 'power3.out' }, '.drawer--page', 'top 90%');
+  }
 
   // where to buy: cards rise, store logos pop onto their tiles
   from('.buy__card', { y: 90, autoAlpha: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out' }, '.buy__grid', 'top 88%');
