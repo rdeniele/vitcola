@@ -27,7 +27,8 @@ $$('a[href^="#"]:not([data-jump], [data-native-scroll])').forEach(a => a.addEven
 /* =========================================================
    SHOP — single cans, 8-packs, and merchandise
    ========================================================= */
-const SINGLE = 55, PACK = 399, PACK_SIZE = 8;
+const SINGLE = 35, PACK_SIZE = 8;
+const PACK = SINGLE * PACK_SIZE;
 const FLAVS = ['strength', 'recovery', 'glow'];
 const IMG = { strength: 'assets/can-strength-front.webp?v=3', recovery: 'assets/can-recovery-front.webp?v=3', glow: 'assets/can-glow-front.webp?v=3' };
 const NAME = { strength: 'Strength', recovery: 'Recovery', glow: 'Glow' };
@@ -159,14 +160,14 @@ function render() {
   });
   $('#slots').innerHTML = Array.from({ length: PACK_SIZE }, (_, i) => {
     const k = draft.cans[i];
-    return `<div class="slot${k ? '' : ' is-empty'}">${k ? `<img src="${IMG[k]}" alt="${NAME[k]}"${draft.mode === 'custom' ? ` data-slot="${i}" title="Tap to take it out"` : ''}>` : '<span>+</span>'}</div>`;
+    return `<div class="slot${k ? '' : ' is-empty'}">${k ? `<img src="${IMG[k]}" alt="${NAME[k]}"${draft.mode === 'custom' ? ` data-slot="${i}" title="Remove this can"` : ''}>` : '<span>+</span>'}</div>`;
   }).join('');
   $('#picks').hidden = draft.mode === 'random';
   $$('[data-pick]').forEach(b => b.classList.toggle('is-on', draft.mode === 'same' && b.dataset.pick === draft.flav));
   $('#packHint').textContent = {
     random: 'A surprise mix of Strength, Recovery and Glow.',
-    same: 'Pick one flavour for all 8 cans.',
-    custom: `Tap a flavour to fill a slot · ${draft.cans.length} / 8`,
+    same: 'Choose one flavour for all eight cans.',
+    custom: `Choose a flavour to add a can. ${draft.cans.length} of ${PACK_SIZE} selected.`,
   }[draft.mode];
   $('#packAlt').textContent = draft.mode === 'random' ? 'Shuffle' : draft.mode === 'custom' ? 'Clear' : '';
   $('#packAlt').hidden = draft.mode === 'same';
@@ -250,12 +251,14 @@ $('#packAlt').addEventListener('click', () => setMode(draft.mode));
 $('#packAdd').addEventListener('click', () => {
   cart.packs.push({ mode: draft.mode, cans: [...draft.cans] }); bump();
   if (draft.mode !== 'same') setMode(draft.mode); else render();
-  $('#shopPackStatus')?.replaceChildren('8-pack added to cart');
+  $('#shopPackStatus')?.replaceChildren('8-pack added to your cart.');
 });
 $('#checkout').addEventListener('click', () => {
   const { description, total } = cartSummary();
   const id = 'VC-' + new Date().getFullYear().toString().slice(2) + '12-' + (1000 + Math.random() * 9000 | 0);
-  $('#cheersText').textContent = `${cartDialog ? 'Demo order' : 'Order'} ${id} is in. ${description} · ${peso(total)}.`;
+  $('#cheersText').textContent = cartDialog
+    ? `Demo checkout complete. Reference ${id}. ${description} · ${peso(total)}.`
+    : `Order ${id} is in. ${description} · ${peso(total)}.`;
   FLAVS.forEach(k => (cart.singles[k] = 0)); cart.packs = []; cart.merch = []; render();
   $('#cheers').hidden = false;
   if (cartDialog) {
@@ -377,7 +380,7 @@ if (merchCatalog) {
     const quantity = changeMerch(sku, size, 1);
     if (!quantity) return;
     bump();
-    $('.merch-card__status', form).replaceChildren('Added to cart');
+    $('.merch-card__status', form).replaceChildren('Added to your cart.');
   });
 }
 
@@ -436,7 +439,6 @@ if (!reduced) {
 
   // about: story, mission and vision, values, team
   from('.story__body > *', { y: 40, autoAlpha: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out' }, '.story__body');
-  from('.story__year', { scale: 0.5, rotation: -10, autoAlpha: 0, duration: 1, ease: 'back.out(1.8)' }, '.story');
   from('.timeline li', { x: -60, autoAlpha: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out' }, '.timeline');
   from('.mv__card', { y: 90, rotation: i => (i ? 3 : -3), autoAlpha: 0, stagger: 0.15, duration: 1, ease: 'power3.out' }, '.mv');
   from('.diff li', { x: -70, autoAlpha: 0, stagger: 0.14, duration: 0.8, ease: 'power3.out' }, '.diff');
@@ -504,15 +506,15 @@ if (!reduced) {
 }
 
 // =========================================================
-// CONTACT FORM (design demo: validates and confirms, sends nothing)
+// BULK ORDER INQUIRY PREVIEW
 // =========================================================
 const oform = $('#orderForm');
 if (oform) {
 const TYPE_TEXT = {
-  retail:  { org: 'Store / company', date: 'Start date', label: 'retail order' },
-  events:  { org: 'Event name', date: 'Event date', label: 'event order' },
-  premium: { org: 'Company / team', date: 'First delivery', label: 'premium delivery' },
-  teams:   { org: 'Team / gym', date: 'Start date', label: 'team order' },
+  retail:  { org: 'Store or company name', date: 'Preferred delivery date', label: 'Retail or wholesale' },
+  events:  { org: 'Event name', date: 'Event date', label: 'Event' },
+  premium: { org: 'Company or team name', date: 'First delivery date', label: 'Scheduled delivery' },
+  teams:   { org: 'Team or gym name', date: 'Preferred delivery date', label: 'Team or gym' },
 };
 function setType(type) {
   const t = TYPE_TEXT[type];
@@ -528,19 +530,21 @@ oform.addEventListener('submit', e => {
   const f = new FormData(oform), err = $('#formError');
   const name = (f.get('name') || '').trim(), email = (f.get('email') || '').trim();
   const problems = [];
-  if (!name) problems.push('your name');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push('a valid email');
-  if (!f.getAll('flav').length) problems.push('at least one flavour');
-  oform.querySelectorAll('[name="name"],[name="email"]').forEach(i => i.classList.toggle('is-bad', (i.name === 'name' && !name) || (i.name === 'email' && problems.includes('a valid email'))));
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!name) problems.push('Enter your full name.');
+  if (!validEmail) problems.push('Enter a valid email address.');
+  if (!f.getAll('flav').length) problems.push('Select at least one flavour.');
+  oform.elements.name.classList.toggle('is-bad', !name);
+  oform.elements.email.classList.toggle('is-bad', !validEmail);
   if (problems.length) {
-    err.textContent = 'Please add ' + problems.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.';
+    err.textContent = problems.join(' ');
     err.hidden = false;
     if (!reduced) gsap.fromTo(oform, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
     return;
   }
   err.hidden = true;
   const t = TYPE_TEXT[f.get('type')];
-  $('#formDoneText').textContent = `Thanks, ${name.split(' ')[0]}. Your ${t.label} inquiry (${f.get('qty')}, ${f.getAll('flav').join(', ')}) is noted. We'll reply to ${email} within one business day.`;
+  $('#formDoneText').textContent = `${t.label} · ${f.get('qty')} · ${f.getAll('flav').join(', ')}`;
   oform.classList.add('is-done');
   $('#formDone').hidden = false;
   if (!reduced) gsap.from('#formDone > *', { y: 30, scale: 0.9, autoAlpha: 0, stagger: 0.08, duration: 0.6, ease: 'back.out(2)' });

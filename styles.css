@@ -691,14 +691,10 @@ html,body{overflow-x:clip}
 
 /* ---------- ABOUT ---------- */
 .story{background:var(--white);color:var(--black);padding:16vh var(--pad) 14vh;display:grid;grid-template-columns:1fr 1.1fr;gap:6vw;align-items:start;position:relative;overflow:hidden}
-.story__head{position:relative}
-.story__year{position:absolute;left:-1vw;top:-8vh;font-weight:900;font-style:italic;font-size:clamp(7rem,20vw,20rem);line-height:.8;color:transparent;-webkit-text-stroke:2px rgba(14,14,16,.1);pointer-events:none;z-index:0}
-.story__head > :not(.story__year){position:relative}
 .story__body{display:grid;gap:1.3rem}
 .story__body .copy{opacity:.85}
 .timeline{grid-column:1 / -1;list-style:none;margin:clamp(3rem,8vh,6rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,28px)}
 .timeline li{padding-top:1.4rem;border-top:3px solid var(--black)}
-.timeline b{font-family:var(--mono);font-size:.8rem;letter-spacing:.12em;color:var(--orange)}
 .timeline h3{font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(1.1rem,1.5vw,1.4rem);margin:.5rem 0 .4rem}
 .timeline p{opacity:.7;line-height:1.5;font-size:.95rem}
 
@@ -716,13 +712,11 @@ html,body{overflow-x:clip}
 .members{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:clamp(14px,2vw,24px)}
 .member{display:flex;flex-direction:column;gap:.35rem}
 .member__photo{aspect-ratio:4/5;border-radius:22px;overflow:hidden;position:relative;display:grid;place-items:center;margin-bottom:.8rem}
+.member__photo:empty{display:none}
 .member__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.member__photo span{font-weight:900;font-style:italic;font-size:clamp(3rem,6vw,5rem);letter-spacing:-.03em}
 .member--strength .member__photo{background:radial-gradient(70% 60% at 50% 40%,rgba(205,211,219,.3),transparent 70%),linear-gradient(170deg,#2a2b30,#0b0b0d)}
-.member--strength .member__photo span{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
 .member--recovery .member__photo{background:linear-gradient(170deg,var(--teal),var(--teal-deep))}
 .member--glow .member__photo{background:linear-gradient(170deg,var(--pink-soft),var(--pink))}
-.member--glow .member__photo span{color:var(--pink-ink)}
 .member b{font-weight:800;font-size:1.05rem;line-height:1.25}
 .member__role{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
 .member__line{opacity:.7;line-height:1.5;font-size:.92rem}
@@ -788,7 +782,7 @@ html,body{overflow-x:clip}
 .shop-drinks__tabs{width:min(100%,17rem)}
 .shop-drinks__tabs .seg__btn{min-height:40px}
 .shop-drinks__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.4rem,3vw,2.5rem)}
-.drink-card{min-width:0}
+.drink-card{display:flex;flex-direction:column;min-width:0}
 .drink-card__art{
   position:relative;height:clamp(10rem,22vw,17.5rem);overflow:hidden;
   border-radius:16px;background:radial-gradient(ellipse at 50% 60%,#545458,#27282c);
@@ -800,6 +794,7 @@ html,body{overflow-x:clip}
   object-fit:contain;filter:drop-shadow(0 13px 17px #0005);
 }
 .drink-card .merch-card__status{min-height:0;margin:0}
+.drink-card .merch-card__actions{margin-top:auto}
 .shop-drinks__packs{
   width:100%;gap:1rem;padding:clamp(1rem,2.8vw,2rem);border:1px solid #ded9d2;
   border-radius:18px;
