@@ -722,6 +722,8 @@ html,body{overflow-x:clip}
 .timeline li{padding-top:1.4rem;border-top:3px solid var(--black)}
 .timeline h3{font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(1.1rem,1.5vw,1.4rem);margin:.5rem 0 .4rem}
 .timeline p{opacity:.7;line-height:1.5;font-size:.95rem}
+.problem-points{margin:.6rem 0 0;padding-left:1.1rem;opacity:.7;line-height:1.5;font-size:.95rem}
+.problem-points li{margin:.45rem 0}
 
 .mv{background:var(--black);padding:14vh var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px)}
 .mv__card{border-radius:28px;padding:clamp(1.8rem,4vw,3.4rem);display:flex;flex-direction:column;gap:1.2rem;min-height:26rem}
