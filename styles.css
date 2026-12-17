@@ -12,6 +12,7 @@
   --pink:#e8457a; --pink-soft:#f9d3da; --pink-ink:#3d0f1f;
   --mono:"JetBrains Mono", ui-monospace, monospace;
   --sans:"Montserrat", system-ui, sans-serif;
+  --sub:"Helvetica Neue",Helvetica,Arial,sans-serif;
   --pad:clamp(20px,4.5vw,72px);
   --ease:cubic-bezier(.2,.8,.2,1);
 }
@@ -28,6 +29,7 @@ em{font-style:italic;color:var(--orange)}
 /* ---------- type scale ---------- */
 .attract{font-weight:900;font-style:italic;text-transform:uppercase;line-height:.86;letter-spacing:-.02em;font-size:clamp(3rem,8.2vw,9.6rem)}
 .copy{font-size:clamp(.95rem,1.05vw,1.08rem);line-height:1.55;font-weight:500;max-width:34ch;opacity:.86}
+.copy,.story__body,.timeline p,.problem-points,.mv__card p,.diff p,.member__line{font-family:var(--sub)}
 .kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-bottom:1.1rem}
 .kicker--center{text-align:center}
 
