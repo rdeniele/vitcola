@@ -45,6 +45,15 @@ em{font-style:italic;color:var(--orange)}
 .cta-block{position:absolute;right:var(--pad);bottom:7vh;text-align:right;z-index:6}
 .cta-block__note{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.8rem;opacity:.8}
 
+/* ---------- NEXT PAGE banner (home > about > products > shop) ---------- */
+.next-step{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;padding:clamp(1.3rem,2.6vw,2.2rem) var(--pad);background:var(--orange);color:var(--black);text-decoration:none}
+.next-step__text{display:grid;gap:.4rem}
+.next-step__kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.next-step__title{font-weight:900;font-style:italic;text-transform:uppercase;line-height:.9;letter-spacing:-.02em;font-size:clamp(1.5rem,3.2vw,3rem)}
+.next-step .cta__arrow{flex:none;font-size:clamp(1rem,1.5vw,1.4rem)}
+.next-step:hover .cta__arrow{transform:translateX(.35em)}
+.next-step:focus-visible{outline:3px solid var(--white);outline-offset:-6px}
+
 /* ---------- NAV ---------- */
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:22px var(--pad);pointer-events:none;mix-blend-mode:normal}
 .nav>*{pointer-events:auto}
@@ -591,14 +600,7 @@ html,body{overflow-x:clip}
 @keyframes hover-can{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-18px) rotate(2deg)}}
 
 /* ---------- HOME: brand and campaign ---------- */
-.brand-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.8rem,6vw,7rem);padding:clamp(3.5rem,8vw,8rem) var(--pad);background:var(--ink)}
-.brand-intro__mark{display:grid;place-items:center;min-height:clamp(9rem,24vw,22rem);padding:9%;border-radius:22px;background:radial-gradient(ellipse at 55% 60%,#68402a,#201713 60%,var(--black))}
-.brand-intro__mark img{width:min(100%,30rem);height:auto}
-.brand-intro__copy{display:grid;gap:1.4rem;justify-items:start}
-.brand-intro__copy .copy{max-width:48ch}
-.brand-intro .cta{text-decoration:none}
 .brand-name{margin-top:.6rem}
-@media(max-width:650px){.brand-intro{grid-template-columns:1fr}}
 
 .poster-strip{background:var(--white);color:var(--black)}
 .poster-strip__pin{position:relative;padding:clamp(3.75rem,7vw,7rem) var(--pad)}
@@ -707,13 +709,11 @@ html,body{overflow-x:clip}
   font-size:clamp(2.15rem,4.5vw,4.5rem);
   margin-bottom:clamp(1.05rem,2.5vw,2rem);
 }
-.campaign-film__placeholder{
-  display:grid;place-content:center;justify-items:center;gap:clamp(.6rem,2vw,1.25rem);
-  aspect-ratio:16 / 9;border:1px solid #ffffff29;border-radius:clamp(12px,1.6vw,20px);
-  background:radial-gradient(ellipse at center,#382618 0%,var(--ink) 68%);
+.campaign-film__video{
+  display:block;width:100%;height:auto;aspect-ratio:16 / 9;
+  border:1px solid #ffffff29;border-radius:clamp(12px,1.6vw,20px);background:var(--ink);
 }
-.campaign-film__placeholder img{width:clamp(8rem,19vw,17rem);height:auto}
-.campaign-film__placeholder p{font-family:var(--mono);font-size:clamp(.75rem,1.2vw,.95rem);color:#e0d4c9}
+.campaign-film__video:fullscreen{border:0;border-radius:0;background:#000}
 /* ---------- ABOUT ---------- */
 .story{background:var(--white);color:var(--black);padding:16vh var(--pad) 14vh;display:grid;grid-template-columns:1fr 1.1fr;gap:6vw;align-items:start;position:relative;overflow:hidden}
 .story__body{display:grid;gap:1.3rem}
