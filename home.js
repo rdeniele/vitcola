@@ -236,12 +236,12 @@ function chipPos(i) {
   const col = i < 4 ? 0 : 1, row = i % 4;
   if (isMobile()) {
     const cx = vw() / 2, { cy, h, colL, colR } = compact;
-    const step = Math.max(h / 4, (chips[0]?.offsetHeight || 0) + 6); // never let chips stack on each other
+    const step = Math.max(h / 4, ...chips.map(chip => chip.offsetHeight + 4)); // never let chips stack on each other
     return { x: col ? colR : colL, y: cy + (row - 1.5) * step, cx, cy };
   }
   const cx = vw() / 2 + X.bx(), cy = vh() * 0.5;
   const x = cx + canW() / 2 + GAP() + chipW() / 2 + col * (chipW() + GAP());
-  return { x, y: cy + (row - 1.5) * Math.min(vh() * 0.16, 130), cx, cy };
+  return { x, y: cy + (row - 1.5) * Math.max(Math.min(vh() * 0.16, 130), ...chips.map(chip => chip.offsetHeight + 6)), cx, cy };
 }
 
 /* tablet & phone: the can gets exactly the free space between the top text and the bottom buttons,
@@ -252,7 +252,7 @@ function compactLayout() {
   if (!isMobile()) { can.style.setProperty('--can-h', ''); can.style.setProperty('--can-top', ''); return; }
   const gap = 16, boxes = sel => $$(sel).map(layoutBox).filter(Boolean);
   const T = Math.max(...boxes('#sceneHero h1, .bx__head, #sceneBx .kicker, .flv__head').map(b => b.bottom)) + gap;
-  const B = Math.min(...boxes('#heroCta, .flv .cta-block, #switcher').map(b => b.top)) - gap;
+  const B = Math.min(...boxes('#heroCta, .flv__copy, .flv .cta-block, #switcher').map(b => b.top)) - gap;
   // never taller than the free gap, so the can can't reach the CTA or the switcher
   const h = Math.max(90, Math.min(vh() * 0.52, B - T));
   const cy = (T + B) / 2;
@@ -309,11 +309,10 @@ const LV = {
 chips.forEach((c, i) => gsap.set(c, { xPercent: -50, yPercent: -50, x: () => chipPos(i).cx, y: () => chipPos(i).cy, scale: 0.2 }));
 
 const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
-const eight = { v: 1 };
 
 tl.addLabel('hero', 0)
   // hero out
-  // the headline leaves as one block (the lines only arrive one by one on load)
+  // the headline leaves as one block after its three scroll reveals
   .to('#sceneHero h1', { y: () => -vh() * 0.2, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
   .to('#sceneHero .kicker, #sceneHero .copy', { autoAlpha: 0, y: -30, duration: 0.4 }, 0)
   .to('#heroCta, #scrollCue', { autoAlpha: 0, y: 30, duration: 0.4 }, 0)
@@ -329,7 +328,7 @@ tl.addLabel('hero', 0)
   .fromTo('#sceneBx', { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.6)
   // vitamins burst out of the can
   .to(chips, { autoAlpha: 1, scale: 1, x: i => chipPos(i).x, y: i => chipPos(i).y, stagger: 0.09, duration: 0.5, ease: 'back.out(1.4)' }, 1.15)
-  .fromTo(eight, { v: 1 }, { v: 8, duration: 1, ease: 'none', onUpdate: () => { $('#bxEight').textContent = Math.round(eight.v); } }, 1.15)
+  .fromTo('#bxEight', { scale: 0.9 }, { scale: 1, duration: 0.5, ease: 'power2.out' }, 1.15)
   .addLabel('bcomplex', 2.2);
 
 /* flood transitions between flavours */
@@ -368,64 +367,62 @@ function flood(at, key, opts) {
 }
 
 const bxOut = ['#sceneBx', ...chips];
-tl.to(chips, { scale: 0.6, duration: 0.35, ease: 'power2.in' }, 2.8);
-// Strength (the original) is already showcased by the opening and B-complex,
-// so B-complex floods straight into Recovery, then Glow.
-flood(2.8, 'recovery', { out: bxOut, bg: '#08403d', can: 'r-front', ghost: '#ghostR', panel: '#flvR', decorOff: '#decorHero', decorOn: '#decorRecovery', ink: '#f5f5f2', needle: -55 });
-tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 3.4)
-  .to(['#gauge', '#switcher', '#hint'], { autoAlpha: 1, duration: 0.3 }, 3.6)
-  .addLabel('recovery', 4.1);
+tl.to(chips, { scale: 0.6, duration: 0.35, ease: 'power2.in' }, 3.0);
+flood(3.0, 'strength', { out: bxOut, bg: '#0e0e10', can: 's-front', ghost: '#ghostS', panel: '#flvS', decorOff: '#decorHero', decorOn: '#decorStrength', ink: '#f5f5f2', needle: -54 });
+tl.to(['#gauge', '#switcher', '#hint'], { autoAlpha: 1, duration: 0.3 }, 3.8)
+  .addLabel('strength', 4.3);
 
-flood(5.0, 'glow', { out: '#flvR', bg: '#f9d3da', can: 'g-front', ghost: '#ghostG', panel: '#flvG', decorOff: '#decorRecovery', decorOn: '#decorGlow', ink: '#3d0f1f', needle: -50 });
-tl.to('#hint', { color: '#f5f5f2', duration: 0.01 }, 5.6)
-  .addLabel('glow', 6.3)
-  .to({}, { duration: 1.1 }, 6.3)
+flood(5.0, 'recovery', { out: '#flvS', bg: '#08403d', can: 'r-front', ghost: '#ghostR', panel: '#flvR', decorOff: '#decorStrength', decorOn: '#decorRecovery', ink: '#f5f5f2', needle: -55 });
+tl.addLabel('recovery', 6.3);
+
+flood(7.0, 'glow', { out: '#flvR', bg: '#f9d3da', can: 'g-front', ghost: '#ghostG', panel: '#flvG', decorOff: '#decorRecovery', decorOn: '#decorGlow', ink: '#3d0f1f', needle: -50 });
+tl.to('#hint', { color: '#3d0f1f', duration: 0.01 }, 7.6)
+  .addLabel('glow', 8.3)
+  .to(['#switcher', '#hint'], { autoAlpha: 0, duration: 0.28 }, 9.45)
   .addLabel('end');
 
-/* OPENING, one detail per scroll:
-   intro      dark screen, just the can, very big
-   hero       the can settles, the nav, "POWER" and the cola rise in
-   heroThrough  "THROUGH"
-   heroRep      "EVERY REP."
-   heroCopy     the copy
-   heroCta      the price note and the CTA
-   ...then the headline block moves on together into B-complex.
-   Everything built above moves later by HERO_STEPS to make room. */
-const HERO_STEPS = 4.0;
-tl.shiftChildren(HERO_STEPS, true, 0);
-const bigCan = () => Math.min(1.7, (vh() * 0.84) / (can.offsetHeight || 1));   // can fills ~84% of the screen height
-const canHomeY = () => (isMobile() ? compact.cy : vh() / 2);
-const up = { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: 'power3.out' };
-tl.fromTo(can, { scale: bigCan, x: 0, y: () => vh() / 2 - canHomeY() }, { scale: 1, x: X.hero, y: 0, duration: 0.75, ease: 'power2.inOut' }, 0)
-  .fromTo(liq, { level: -0.08 }, { level: () => LV.hero(), duration: 0.7, ease: 'power2.out' }, 0.08)
-  .add(() => splash(vw() / 2 + X.hero(), 0.8, 80), 0.55)
-  .fromTo('.nav > *', { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, stagger: 0.05, duration: 0.4, ease: 'power3.out' }, 0.1)
-  .fromTo('#sceneHero .kicker', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 0.25)
-  .fromTo(heroLines[0], { yPercent: 115, autoAlpha: 1 }, up, 0.3)
-  .to('#scrollCue', { autoAlpha: 0, duration: 0.2 }, 0)
-  .fromTo(heroLines[1], { yPercent: 115 }, up, 1.0)
-  .fromTo(heroLines[2], { yPercent: 115 }, up, 1.8)
-  .fromTo('#sceneHero .copy', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 2.6)
-  .fromTo('#heroCta', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 3.4)
-  .addLabel('intro', 0)
-  .addLabel('hero', 0.8)
-  .addLabel('heroThrough', 1.6)
-  .addLabel('heroRep', 2.4)
-  .addLabel('heroCopy', 3.2)
-  .addLabel('heroCta', HERO_STEPS);
+const openingDuration = reduced ? 0.8 : 4;
+tl.shiftChildren(openingDuration, true, 0);
+tl.addLabel('intro', 0);
+if (reduced) {
+  tl.set(can, { x: X.hero }, 0).set(liq, { level: () => LV.hero() }, 0);
+} else {
+  const restingCanY = () => isMobile() ? compact.cy : vh() / 2;
+  const revealLine = { yPercent: 0, duration: 0.45, ease: 'power3.out' };
+  tl.fromTo(can, {
+    scale: () => Math.min(1.7, vh() * 0.84 / (can.offsetHeight || 1)),
+    x: 0,
+    y: () => vh() / 2 - restingCanY(),
+  }, { scale: 1, x: X.hero, y: 0, duration: 0.75 }, 0)
+    .fromTo(liq, { level: -0.08 }, { level: () => LV.hero(), duration: 0.7, ease: 'power2.out' }, 0.08)
+    .add(() => splash(vw() / 2 + X.hero(), 0.8, 80), 0.55)
+    .fromTo('.nav > *', { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, stagger: 0.05, duration: 0.4, ease: 'power3.out' }, 0.1)
+    .fromTo('#sceneHero .kicker', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 0.25)
+    .fromTo(heroLines[0], { yPercent: 115 }, revealLine, 0.3)
+    .fromTo(heroLines[1], { yPercent: 115 }, revealLine, 1.0)
+    .fromTo(heroLines[2], { yPercent: 115 }, revealLine, 1.8)
+    .fromTo('#scrollCue', { autoAlpha: 0.75 }, { autoAlpha: 0, duration: 0.2 }, 0)
+    .fromTo('#sceneHero .copy', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 2.6)
+    .fromTo('#heroCta', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 3.4)
+    .addLabel('hero', 0.8)
+    .addLabel('heroThrough', 1.6)
+    .addLabel('heroRep', 2.4)
+    .addLabel('heroCopy', 3.2)
+    .addLabel('heroCta', openingDuration);
+}
 
 let jumping = false;
 const stageST = ScrollTrigger.create({
   trigger: '#stage',
   pin: '.stage__pin',
   start: 'top top',
-  end: () => '+=' + vh() * 11.3,
+  end: () => '+=' + vh() * (vw() <= 600 ? (reduced ? 5.5 : 7.9) : (reduced ? 8.6 : 11.8)),
   scrub: reduced ? true : 0.8,
   animation: tl,
   invalidateOnRefresh: true,
   onUpdate: self => {
-    const time = self.progress * tl.duration() - HERO_STEPS;
-    const active = time < 3.4 ? 'heroCta' : time < 5.6 ? 'recovery' : 'glow';
+    const time = self.progress * tl.duration() - openingDuration;
+    const active = time < 5.6 ? 'strength' : time < 7.6 ? 'recovery' : 'glow';
     $$('#switcher button').forEach(b => b.classList.toggle('is-active', b.dataset.jump === active));
   },
 });
@@ -452,71 +449,125 @@ if (!reduced) lenis.on('scroll', () => {
 
 /* jump links (nav, switcher, CTAs) */
 function jumpTo(label) {
-  const labels = ['intro', 'hero', 'heroThrough', 'heroRep', 'heroCopy', 'heroCta', 'bcomplex', 'recovery', 'glow'];
+  const labels = ['intro', 'bcomplex', 'strength', 'recovery', 'glow'];
   if (labels.includes(label)) {
     const p = tl.labels[label] / tl.duration();
     jumping = true;
-    lenis.scrollTo(stageST.start + (stageST.end - stageST.start) * p, { duration: 1.6, onComplete: () => setTimeout(() => (jumping = false), 300) });
+    lenis.scrollTo(stageST.start + (stageST.end - stageST.start) * p, { immediate: reduced, duration: 1.3, onComplete: () => setTimeout(() => (jumping = false), 300) });
   }
 }
 $$('[data-jump]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); jumpTo(el.dataset.jump); }));
 
-/* =========================================================
-   INTRO
-   ========================================================= */
-function intro() {
-  // load: a dark screen, then the can rises out of the dark, very big. Everything else waits for the scroll.
-  liq.intro = 1;
-  const t = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  t.fromTo(canTilt, { autoAlpha: 0, y: vh() * 0.12, rotation: 8 }, { autoAlpha: 1, y: 0, rotation: 0, duration: 2 }, 0.3)
-    .fromTo('#decorHero', { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.2, ease: 'power2.out' }, 0.6)
-    .fromTo('#scrollCue', { autoAlpha: 0 }, { autoAlpha: 0.75, duration: 0.8 }, 2.0);
+/* Posters use native horizontal swiping on narrow or short screens. On larger
+   screens the same buttons and focus behavior drive the pinned scroll. */
+const posterStrip = $('#campaign');
+const posterViewport = $('.poster-strip__viewport', posterStrip);
+const posterTrack = $('#posterTrack', posterStrip);
+const posterCards = $$('.campaign-poster', posterTrack);
+const posterDots = $$('[data-poster-index]', posterStrip);
+const posterSteps = $$('[data-poster-step]', posterStrip);
+const posterViewer = $('#posterViewer');
+const posterViewerImage = $('.poster-viewer__image', posterViewer);
+let activePoster = 0;
+let pinnedPosters;
+let posterTrigger;
+
+posterTrack.addEventListener('click', event => {
+  const trigger = event.target.closest('.campaign-poster__art');
+  if (!trigger) return;
+  const image = $('img', trigger).cloneNode();
+  image.loading = 'eager';
+  posterViewerImage.replaceChildren(image);
+  posterTrigger = trigger;
+  clearTimeout(snapTimer);
+  posterViewer.showModal();
+  lenis.stop();
+});
+
+$('.poster-viewer__close', posterViewer).addEventListener('click', () => posterViewer.close());
+let backdropPressed = false;
+posterViewer.addEventListener('pointerdown', event => { backdropPressed = event.target === posterViewer; });
+posterViewer.addEventListener('click', event => {
+  if (backdropPressed && event.target === posterViewer) posterViewer.close();
+  backdropPressed = false;
+});
+posterViewer.addEventListener('close', () => {
+  lenis.start();
+  posterTrigger.focus({ preventScroll: true });
+});
+
+function selectPoster(index) {
+  activePoster = index;
+  posterDots.forEach((dot, i) => {
+    if (i === index) dot.setAttribute('aria-current', 'true');
+    else dot.removeAttribute('aria-current');
+  });
+  posterSteps[0].disabled = index === 0;
+  posterSteps[1].disabled = index === posterCards.length - 1;
 }
 
-/* =========================================================
-   PRODUCT POSTERS — horizontal track on desktop
-   ========================================================= */
+function nearestPoster(distance, offset) {
+  return posterCards.reduce((best, card, i) =>
+    Math.abs(offset(card) - distance) < Math.abs(offset(posterCards[best]) - distance) ? i : best, 0);
+}
+
+function posterOffset(card) {
+  return Math.min(card.offsetLeft, posterViewport.scrollWidth - posterViewport.clientWidth);
+}
+
+function openPoster(index) {
+  const next = gsap.utils.clamp(0, posterCards.length - 1, index);
+  if (pinnedPosters) pinnedPosters(next);
+  else posterViewport.scrollTo({ left: posterOffset(posterCards[next]), behavior: reduced ? 'instant' : 'smooth' });
+  selectPoster(next);
+}
+
+posterSteps.forEach(button => button.addEventListener('click', () => openPoster(activePoster + Number(button.dataset.posterStep))));
+posterDots.forEach(button => button.addEventListener('click', () => openPoster(Number(button.dataset.posterIndex))));
+posterViewport.addEventListener('scroll', () => {
+  if (!pinnedPosters) selectPoster(nearestPoster(posterViewport.scrollLeft, posterOffset));
+}, { passive: true });
+posterViewport.addEventListener('keydown', event => {
+  if (event.target !== posterViewport || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  openPoster(activePoster + (event.key === 'ArrowLeft' ? -1 : 1));
+});
+selectPoster(0);
+
 gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-  const strip = $('#posters');
-  const pin = $('.poster-strip__pin', strip);
-  const intro = $('.poster-strip__intro', strip);
-  const carousel = $('.poster-strip__carousel', strip);
-  const viewport = $('.poster-strip__viewport', strip);
-  const track = $('.poster-strip__track', strip);
-  const progress = $('.poster-strip__progress span', strip);
-  strip.classList.add('poster-strip--pinned');
-  viewport.scrollLeft = 0;
+  const pin = $('.poster-strip__pin', posterStrip);
+  const lead = $('.poster-strip__intro', posterStrip);
+  const carousel = $('.poster-strip__carousel', posterStrip);
+  posterStrip.classList.add('poster-strip--pinned');
+  posterViewport.scrollLeft = 0;
 
-  const travel = () => Math.max(0, carousel.offsetLeft + track.offsetWidth - pin.clientWidth);
-  const animation = gsap.to([intro, track], { x: () => -travel(), ease: 'none' });
-  const showProgress = gsap.quickSetter(progress, 'scaleX');
+  const travel = () => Math.max(0, carousel.offsetLeft + posterTrack.offsetWidth - pin.clientWidth);
+  const center = card => gsap.utils.clamp(0, travel(), carousel.offsetLeft + card.offsetLeft - (pin.clientWidth - card.offsetWidth) / 2);
+  const animation = gsap.to([lead, posterTrack], { x: () => -travel(), ease: 'none' });
   const scroll = ScrollTrigger.create({
-    trigger: strip, pin, start: 'top top', end: () => '+=' + travel(),
+    trigger: posterStrip, pin, start: 'top top', end: () => '+=' + travel(),
     scrub: 0.8, animation, invalidateOnRefresh: true,
-    onUpdate: ({ progress }) => showProgress(progress),
+    onUpdate: ({ progress }) => selectPoster(nearestPoster(progress * travel(), center)),
   });
 
-  $$('.campaign-poster', track).forEach(card => {
-    gsap.from($('.campaign-poster__copy', card), {
-      y: 28, duration: 0.7, ease: 'power3.out',
-      scrollTrigger: { trigger: card, containerAnimation: animation, start: 'left 72%' },
-    });
-  });
+  pinnedPosters = index => {
+    lenis.scrollTo(scroll.start + center(posterCards[index]), { immediate: true });
+    scroll.getTween()?.progress(1);
+  };
 
-  const revealFocusedLink = ({ target }) => {
+  const revealFocusedPosterControl = ({ target }) => {
     const card = target.closest('.campaign-poster');
     if (!card) return;
     const control = target.getBoundingClientRect();
     const area = pin.getBoundingClientRect();
-    if (control.left >= area.left && control.right <= area.right) return;
-    const offset = carousel.offsetLeft + card.offsetLeft - (pin.clientWidth - card.offsetWidth) / 2;
-    lenis.scrollTo(scroll.start + gsap.utils.clamp(0, travel(), offset), { immediate: true });
-    scroll.getTween()?.progress(1);
+    if (control.left < area.left || control.right > area.right) pinnedPosters(posterCards.indexOf(card));
   };
-  viewport.addEventListener('focusin', revealFocusedLink);
+  posterViewport.addEventListener('focusin', revealFocusedPosterControl);
   return () => {
-    viewport.removeEventListener('focusin', revealFocusedLink);
-    strip.classList.remove('poster-strip--pinned');
+    pinnedPosters = null;
+    posterViewport.removeEventListener('focusin', revealFocusedPosterControl);
+    posterStrip.classList.remove('poster-strip--pinned');
+    selectPoster(nearestPoster(posterViewport.scrollLeft, posterOffset));
   };
 });
 
@@ -526,7 +577,10 @@ gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px) and (pointer: 
 Promise.all([document.fonts.ready, ...$$('.can__img').map(i => i.decode().catch(() => {}))]).then(() => {
   compactLayout(); fitAll();
   ScrollTrigger.refresh();
-  intro();
+  if (!reduced && stageST.progress < 0.01) {
+    gsap.fromTo(canTilt, { autoAlpha: 0, y: vh() * 0.12, rotation: 8 },
+      { autoAlpha: 1, y: 0, rotation: 0, duration: 2, ease: 'power3.out' });
+  }
   // headline sizes change once the web fonts arrive: measure the layout again then
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 });

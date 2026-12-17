@@ -80,9 +80,12 @@ function startCan() {
   // ---- label textures: the flat artwork plus painted condensation drops
   const loader = new THREE.ImageLoader();
   const tex = {};
-  const flavours = ['strength', 'recovery', 'glow'];
-  const ready = Promise.all(flavours.map(f => new Promise(res => {
-    loader.load(`assets/label-${f}.webp?v=1`, img => { tex[f] = withDew(img, renderer); res(); }, undefined, () => res());
+  const flavors = ['strength', 'recovery', 'glow'];
+  const ready = Promise.all(flavors.map(flavor => new Promise(resolve => {
+    loader.load(`assets/label-${flavor}.webp?v=1`, img => {
+      tex[flavor] = withDew(img, renderer, flavor);
+      resolve();
+    }, undefined, resolve);
   })));
 
   // ---- state read from home.js each frame
@@ -111,7 +114,7 @@ function startCan() {
   function size() {
     const r = host.getBoundingClientRect();
     const w = Math.max(1, r.width * BOX_W), h = Math.max(1, r.height * BOX_H);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile() ? 1.5 : 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
@@ -158,12 +161,71 @@ function startCan() {
   });
 }
 
-// paints small condensation drops onto the label so they turn with the can
-function withDew(img, renderer) {
+// Typeset the label from the same values as the Products page.
+function drawLabelDetails(ctx, flavor) {
+  const facts = INFO[flavor];
+  ctx.fillStyle = '#100f10';
+  ctx.fillRect(1838, 673, 73, 140);
+  ctx.fillRect(278, 467, 105, 35);
+  if (flavor === 'recovery') ctx.fillRect(278, 634, 220, 38);
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 16px Arial';
+  ctx.fillText('CANE SUGAR', 282, 490);
+  if (flavor === 'recovery') {
+    ctx.fillText('WITH ADDED', 282, 649);
+    ctx.fillText('MAGNESIUM GLYCINATE', 282, 666);
+  }
+
+  ctx.fillRect(1525, 94, 372, 535);
+  const left = 1548;
+  const right = 1875;
+  ctx.fillStyle = '#101012';
+  ctx.font = '900 37px Arial';
+  ctx.fillText('NUTRITION FACTS', left, 140, right - left);
+  ctx.font = '20px Arial';
+  ctx.fillText('1 serving per can (330 mL)', left, 175);
+  ctx.fillRect(left, 195, right - left, 8);
+  const rows = [
+    ['Calories', facts.kcal], ['Total sugars', facts.sugar], ['Sodium', facts.sodium],
+    ['Potassium', facts.potassium], [facts.extraName, facts.extra],
+  ];
+  for (const [index, [name, value]] of rows.entries()) {
+    const y = 235 + index * 36;
+    ctx.font = index === 0 ? 'bold 22px Arial' : '18px Arial';
+    ctx.fillText(name, left, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(value, right, y);
+    ctx.textAlign = 'left';
+    ctx.fillRect(left, y + 11, right - left, index === rows.length - 1 ? 4 : 1);
+  }
+  ctx.font = 'bold 17px Arial';
+  ctx.fillText('INGREDIENTS', left, 415);
+  ctx.font = '16px Arial';
+  let line = '';
+  let y = 439;
+  for (const word of facts.ingredients.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > right - left) {
+      ctx.fillText(line, left, y);
+      y += 21;
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  ctx.fillText(line, left, y);
+  ctx.font = 'bold 16px Arial';
+  ctx.fillText('STUDENT BRAND CONCEPT', left, 602);
+}
+
+// Paint small condensation drops onto the label so they turn with the can.
+function withDew(img, renderer, flavor) {
   const c = document.createElement('canvas');
   c.width = img.width; c.height = img.height;
   const g = c.getContext('2d');
   g.drawImage(img, 0, 0);
+  drawLabelDetails(g, flavor);
   const band = c.height * 0.07, squash = 0.61;   // the wrap stretches the art vertically on the can
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 300; i++) {

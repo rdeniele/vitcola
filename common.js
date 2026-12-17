@@ -21,14 +21,14 @@ gsap.ticker.lagSmoothing(0);
 $$('a[href^="#"]:not([data-jump], [data-native-scroll])').forEach(a => a.addEventListener('click', e => {
   const href = a.getAttribute('href'); if (href.length < 2) { e.preventDefault(); return; }   // placeholder links (#)
   const target = $(href); if (!target) return;
-  e.preventDefault(); lenis.scrollTo(target, { duration: 1.6 });
+  e.preventDefault(); lenis.scrollTo(target, { offset: -100, duration: 1.6 });
 }));
 
 /* =========================================================
    SHOP — single cans, 8-packs, and merchandise
    ========================================================= */
 const SINGLE = 35, PACK_SIZE = 8;
-const PACK = SINGLE * PACK_SIZE;
+const PACK = 260;
 const FLAVS = ['strength', 'recovery', 'glow'];
 const IMG = { strength: 'assets/can-strength-front.webp?v=3', recovery: 'assets/can-recovery-front.webp?v=3', glow: 'assets/can-glow-front.webp?v=3' };
 const NAME = { strength: 'Strength', recovery: 'Recovery', glow: 'Glow' };
@@ -149,7 +149,7 @@ function render() {
     const quantity = $(`[data-single-qty="${k}"]`);
     const status = $(`[data-shop-single-count="${k}"]`);
     if (quantity) quantity.textContent = cart.singles[k];
-    if (status) status.textContent = cart.singles[k] ? `${cart.singles[k]} in cart` : '';
+    if (status) status.textContent = cart.singles[k] ? `${cart.singles[k]} in your fridge` : '';
   });
 
   // 8-pack builder
@@ -166,8 +166,8 @@ function render() {
   $$('[data-pick]').forEach(b => b.classList.toggle('is-on', draft.mode === 'same' && b.dataset.pick === draft.flav));
   $('#packHint').textContent = {
     random: 'A surprise mix of Strength, Recovery and Glow.',
-    same: 'Choose one flavour for all eight cans.',
-    custom: `Choose a flavour to add a can. ${draft.cans.length} of ${PACK_SIZE} selected.`,
+    same: 'Choose one flavor for all eight cans.',
+    custom: `Choose a flavor to add a can. ${draft.cans.length} of ${PACK_SIZE} selected.`,
   }[draft.mode];
   $('#packAlt').textContent = draft.mode === 'random' ? 'Shuffle' : draft.mode === 'custom' ? 'Clear' : '';
   $('#packAlt').hidden = draft.mode === 'same';
@@ -197,7 +197,7 @@ function render() {
       </div>
       <span class="ln-price">${peso(quantity * price)}</span></li>`);
   });
-  $('#basket').innerHTML = lines.join('') || '<li class="basket__empty">Your cart is empty.</li>';
+  $('#basket').innerHTML = lines.join('') || '<li class="basket__empty">Your fridge is empty.</li>';
 }
 
 function bump() { const c = $('#cartCount'); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 300); }
@@ -251,14 +251,12 @@ $('#packAlt').addEventListener('click', () => setMode(draft.mode));
 $('#packAdd').addEventListener('click', () => {
   cart.packs.push({ mode: draft.mode, cans: [...draft.cans] }); bump();
   if (draft.mode !== 'same') setMode(draft.mode); else render();
-  $('#shopPackStatus')?.replaceChildren('8-pack added to your cart.');
+  $('#shopPackStatus')?.replaceChildren('8-pack added to your fridge.');
 });
 $('#checkout').addEventListener('click', () => {
   const { description, total } = cartSummary();
   const id = 'VC-' + new Date().getFullYear().toString().slice(2) + '12-' + (1000 + Math.random() * 9000 | 0);
-  $('#cheersText').textContent = cartDialog
-    ? `Demo checkout complete. Reference ${id}. ${description} · ${peso(total)}.`
-    : `Order ${id} is in. ${description} · ${peso(total)}.`;
+  $('#cheersText').textContent = `Demo checkout complete. Reference ${id}. ${description} · ${peso(total)}.`;
   FLAVS.forEach(k => (cart.singles[k] = 0)); cart.packs = []; cart.merch = []; render();
   $('#cheers').hidden = false;
   if (cartDialog) {
@@ -292,13 +290,14 @@ if (merchCatalog) {
         <div class="merch-card__actions">
           ${item.sizes.length > 1 ? `<label class="merch-card__size">
             <span class="merch-card__sr-only">${item.name} size</span>
-            <select name="size" required>
+            <select name="size" required aria-describedby="size-error-${sku}">
               <option value="" selected disabled>Size</option>
               ${item.sizes.map(size => `<option value="${size}">${size}</option>`).join('')}
             </select>
           </label>` : `<span class="merch-card__fit">${item.sizes[0]}</span>`}
-          <button class="cta cta--sm" type="submit" aria-label="Add ${item.name} to cart">Add to cart <span class="cta__arrow" aria-hidden="true">+</span></button>
+          <button class="cta cta--sm" type="submit" aria-label="Add ${item.name} to fridge">Add to fridge <span class="cta__arrow" aria-hidden="true">+</span></button>
         </div>
+        ${item.sizes.length > 1 ? `<p class="merch-card__error" id="size-error-${sku}" role="alert" hidden>Choose a size first.</p>` : ''}
         <p class="merch-card__status" role="status"></p>
       </form>
     </li>`).join('');
@@ -372,6 +371,18 @@ if (merchCatalog) {
     });
   }, 250);
 
+  merchCatalog.addEventListener('invalid', event => {
+    const size = event.target;
+    event.preventDefault();
+    size.setAttribute('aria-invalid', 'true');
+    $(`#${size.getAttribute('aria-describedby')}`).hidden = false;
+    size.focus();
+  }, true);
+  merchCatalog.addEventListener('change', event => {
+    if (event.target.name !== 'size') return;
+    event.target.removeAttribute('aria-invalid');
+    $(`#${event.target.getAttribute('aria-describedby')}`).hidden = true;
+  });
   merchCatalog.addEventListener('submit', event => {
     event.preventDefault();
     const form = event.target;
@@ -380,7 +391,7 @@ if (merchCatalog) {
     const quantity = changeMerch(sku, size, 1);
     if (!quantity) return;
     bump();
-    $('.merch-card__status', form).replaceChildren('Added to your cart.');
+    $('.merch-card__status', form).replaceChildren('Added to your fridge.');
   });
 }
 
@@ -388,18 +399,18 @@ if (merchCatalog) {
 /* =========================================================
    CONTENT SECTIONS (about, line-up, product info, reviews, buy, FAQ)
    ========================================================= */
-// product information: one label, switched per flavour
+// product information: one label, switched per flavor
 const INFO = {
   strength: { kcal: '110', sugar: '26 g', sodium: '120 mg', potassium: '80 mg', extraName: 'Electrolytes', extra: 'Sodium + potassium', b6b7: '100% · 50%',
-    ingredients: 'Carbonated water, cane sugar, natural cola flavour, caramel colour, citric acid, electrolytes (sodium citrate, potassium chloride), vitamin B-complex (B1, B2, B3, B5, B6, B7, B9, B12).',
+    ingredients: 'Carbonated water, cane sugar, natural cola flavor, caramel color, citric acid, electrolytes (sodium citrate, potassium chloride), vitamin B-complex (B1, B2, B3, B5, B6, B7, B9, B12).',
     usage: '30–45 minutes before you train. Best served chilled.',
     warn: 'No major allergens. Contains sugar, so enjoy as part of a balanced diet. Not recommended for children under 12. If you are pregnant, nursing or on medication, ask your doctor first. Up to 2 cans a day.' },
   recovery: { kcal: '100', sugar: '23 g', sodium: '140 mg', potassium: '110 mg', extraName: 'Magnesium glycinate', extra: '100 mg', b6b7: '100% · 50%',
-    ingredients: 'Carbonated water, cane sugar, natural cola flavour, caramel colour, citric acid, magnesium glycinate, electrolytes (sodium citrate, potassium chloride), vitamin B-complex (B1, B2, B3, B5, B6, B7, B9, B12).',
+    ingredients: 'Carbonated water, cane sugar, natural cola flavor, caramel color, citric acid, magnesium glycinate, electrolytes (sodium citrate, potassium chloride), vitamin B-complex (B1, B2, B3, B5, B6, B7, B9, B12).',
     usage: 'Within an hour after training, or with dinner on heavy days. Best served chilled.',
     warn: 'No major allergens. Contains sugar, so enjoy as part of a balanced diet. Not recommended for children under 12. If you are pregnant, nursing, on medication or have kidney problems, ask your doctor first. Up to 2 cans a day.' },
   glow: { kcal: '95', sugar: '21 g', sodium: '100 mg', potassium: '70 mg', extraName: 'Collagen peptides', extra: '2,000 mg', b6b7: '100% · 100%',
-    ingredients: 'Carbonated water, cane sugar, natural cola flavour, caramel colour, citric acid, collagen peptides, electrolytes (sodium citrate, potassium chloride), vitamin B-complex (B1, B2, B3, B5, B6, B7, B9, B12).',
+    ingredients: 'Carbonated water, cane sugar, natural cola flavor, caramel color, citric acid, collagen peptides, electrolytes (sodium citrate, potassium chloride), vitamin B-complex (B1, B2, B3, B5, B6, B7, B9, B12).',
     usage: 'Any time of day, even at night: there is no caffeine. Best served chilled.',
     warn: 'Contains collagen peptides: check the label if you avoid fish or bovine products. Contains sugar, so enjoy as part of a balanced diet. Not recommended for children under 12. If you are pregnant, nursing or on medication, ask your doctor first. Up to 2 cans a day.' },
 };
@@ -443,7 +454,7 @@ if (!reduced) {
   from('.mv__card', { y: 90, rotation: i => (i ? 3 : -3), autoAlpha: 0, stagger: 0.15, duration: 1, ease: 'power3.out' }, '.mv');
   from('.diff li', { x: -70, autoAlpha: 0, stagger: 0.14, duration: 0.8, ease: 'power3.out' }, '.diff');
   from('.diff b', { rotation: -90, scale: 0.4, autoAlpha: 0, stagger: 0.14, duration: 0.7, ease: 'back.out(2)' }, '.diff');
-  from('.member', { y: 80, scale: 0.92, autoAlpha: 0, stagger: 0.09, duration: 0.8, ease: 'back.out(1.5)' }, '.members', 'top 88%');
+  from('.member', { y: 18, stagger: 0.07, duration: 0.55, ease: 'power3.out' }, '.members', 'top 88%');
 
   // line-up: cards deal in like cards; each can floats and turns with the scroll
   from('.prod', { y: 140, rotation: i => [-7, 0, 7][i % 3], autoAlpha: 0, stagger: 0.12, duration: 1, ease: 'power3.out' }, '.lineup__grid', 'top 88%');
@@ -472,7 +483,6 @@ if (!reduced) {
   // reviews: fan in like a hand of cards, stars pop
   from('.review', { y: 180, x: i => [140, 0, -140][i % 3], rotation: i => [-16, 0, 16][i % 3], autoAlpha: 0, stagger: 0.1, duration: 1.1, ease: 'power3.out' }, '.proof__grid', 'top 88%');
   from('.review__stars', { scale: 0, autoAlpha: 0, stagger: 0.1, duration: 0.6, ease: 'back.out(3)', delay: 0.4 }, '.proof__grid', 'top 88%');
-  if (ok('.proof__tag')) gsap.fromTo('.proof__tag b', { letterSpacing: '0.4em', autoAlpha: 0.2 }, { letterSpacing: '0em', autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: '.proof__tag', start: 'top 95%', end: 'top 65%', scrub: true } });
 
   // where to buy: cards rise, store logos pop onto their tiles
   from('.buy__card', { y: 90, autoAlpha: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out' }, '.buy__grid', 'top 88%');
@@ -529,29 +539,45 @@ oform.addEventListener('submit', e => {
   e.preventDefault();
   const f = new FormData(oform), err = $('#formError');
   const name = (f.get('name') || '').trim(), email = (f.get('email') || '').trim();
-  const problems = [];
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  if (!name) problems.push('Enter your full name.');
-  if (!validEmail) problems.push('Enter a valid email address.');
-  if (!f.getAll('flav').length) problems.push('Select at least one flavour.');
-  oform.elements.name.classList.toggle('is-bad', !name);
-  oform.elements.email.classList.toggle('is-bad', !validEmail);
-  if (problems.length) {
-    err.textContent = problems.join(' ');
-    err.hidden = false;
+  const chosen = f.getAll('flav');
+  const messages = [
+    [oform.elements.name, $('#nameError'), name ? '' : 'Enter your full name.'],
+    [oform.elements.email, $('#emailError'), validEmail ? '' : 'Enter a valid email address.'],
+  ];
+  for (const [input, error, message] of messages) {
+    input.classList.toggle('is-bad', Boolean(message));
+    input.setAttribute('aria-invalid', String(Boolean(message)));
+    error.textContent = message;
+    error.hidden = !message;
+  }
+  err.textContent = chosen.length ? '' : 'Select at least one flavor.';
+  err.hidden = Boolean(chosen.length);
+  if (!name || !validEmail || !chosen.length) {
+    const invalidField = messages.find(([, , message]) => message)?.[0];
+    (invalidField || oform.querySelector('[name="flav"]')).focus();
     if (!reduced) gsap.fromTo(oform, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
     return;
   }
-  err.hidden = true;
   const t = TYPE_TEXT[f.get('type')];
-  $('#formDoneText').textContent = `${t.label} · ${f.get('qty')} · ${f.getAll('flav').join(', ')}`;
+  $('#formDoneText').textContent = `${t.label} · ${f.get('qty')} · ${chosen.join(', ')}`;
+  const emailBody = [
+    ['Order type', t.label], ['Quantity', f.get('qty')], ['Flavors', chosen.join(', ')],
+    ['Name', name], ['Email', email], ['Phone', f.get('phone').trim()],
+    [t.org, f.get('org').trim()], [t.date, f.get('date')], ['Additional details', f.get('msg').trim()],
+  ].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join('\r\n');
+  const emailAddress = $('.contact__mail').getAttribute('href');
+  const send = $('#sendOrderEmail');
+  send.href = `${emailAddress}?subject=${encodeURIComponent('Bulk order inquiry')}&body=${encodeURIComponent(emailBody)}`;
   oform.classList.add('is-done');
   $('#formDone').hidden = false;
+  send.focus();
   if (!reduced) gsap.from('#formDone > *', { y: 30, scale: 0.9, autoAlpha: 0, stagger: 0.08, duration: 0.6, ease: 'back.out(2)' });
 });
 $('#formAgain').addEventListener('click', () => {
   oform.reset(); setType('retail');
   oform.classList.remove('is-done'); $('#formDone').hidden = true;
+  oform.elements.name.focus();
 });
 }
 

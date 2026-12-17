@@ -3,15 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shop — Vitcola</title>
+<title>Shop Vitcola | Vitamin Cola and Vitcola Gear</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
-<meta name="description" content="Shop Vitcola cans, 8-packs and sports merch, or ask about bulk and event orders.">
+<meta name="description" content="Browse Vitcola singles, 8-packs and Vitcola Gear. Preview bulk orders for stores, teams, gyms and events.">
+<link rel="canonical" href="https://vitcola-store.vercel.app/shop.html">
+<meta property="og:title" content="Shop Vitcola">
+<meta property="og:description" content="Browse Vitcola singles, 8-packs and Vitcola Gear. Preview bulk orders for stores, teams, gyms and events.">
+<meta property="og:image" content="https://vitcola-store.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three Vitcola cans in Strength, Recovery and Glow">
+<meta property="og:url" content="https://vitcola-store.vercel.app/shop.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261216">
+<link rel="stylesheet" href="styles.css?v=20261217f">
 </head>
 <body class="page shop-page">
 
@@ -24,7 +34,7 @@
     <a href="products.html">Products</a>
     <a href="shop.html" aria-current="page">Shop</a>
   </nav>
-  <button class="nav__fridge" type="button" data-open-fridge>Cart <span class="nav__count" id="cartCount">0</span></button>
+  <button class="nav__fridge" type="button" data-open-fridge aria-label="Open fridge (cart)">Fridge <span class="nav__count" id="cartCount">0</span></button>
   <button class="nav__menu" id="navMenu" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu"><i></i><i></i></button>
 </header>
 
@@ -34,9 +44,10 @@
 <header class="shop-intro">
   <div class="shop-catalog__inner">
     <h1 class="attract">Shop Vitcola</h1>
+    <p class="copy">Browse caffeine-free vitamin cola and Vitcola Gear.</p>
     <nav class="shop-intro__links" aria-label="Shop categories">
       <a href="#order" data-native-scroll>Drinks</a>
-      <a href="#merch" data-native-scroll>Training gear</a>
+      <a href="#merch" data-native-scroll>Vitcola Gear</a>
     </nav>
   </div>
 </header>
@@ -56,27 +67,27 @@
         <article class="drink-card drink-card--strength" id="buy-strength">
           <div class="drink-card__art"><img src="assets/can-strength-front.webp?v=3" alt="Vitcola Strength can"></div>
           <div class="merch-card__title"><h3>Strength</h3><p>₱35</p></div>
-          <p class="merch-card__description">Enjoy Strength before training. It has a classic cola taste, a lighter fizz, B-complex vitamins and electrolytes.</p>
+          <p class="merch-card__description">Enjoy Strength before training. It pairs classic cola taste and a lighter fizz with eight B vitamins and electrolytes.</p>
           <div class="merch-card__actions">
-            <button type="button" class="cta cta--sm" data-single-inc="strength" aria-label="Add Strength to cart">Add to cart <span class="cta__arrow" aria-hidden="true">+</span></button>
+            <button type="button" class="cta cta--sm" data-single-inc="strength" aria-label="Add Strength to fridge">Add to fridge <span class="cta__arrow" aria-hidden="true">+</span></button>
             <span class="merch-card__status" data-shop-single-count="strength" role="status"></span>
           </div>
         </article>
         <article class="drink-card drink-card--recovery" id="buy-recovery">
           <div class="drink-card__art"><img src="assets/can-recovery-front.webp?v=3" alt="Vitcola Recovery can"></div>
           <div class="merch-card__title"><h3>Recovery</h3><p>₱35</p></div>
-          <p class="merch-card__description">Enjoy Recovery after training. It has a crisp cola finish and contains magnesium glycinate.</p>
+          <p class="merch-card__description">Enjoy Recovery after training. It has a crisp cola finish and contains magnesium glycinate and B vitamins.</p>
           <div class="merch-card__actions">
-            <button type="button" class="cta cta--sm" data-single-inc="recovery" aria-label="Add Recovery to cart">Add to cart <span class="cta__arrow" aria-hidden="true">+</span></button>
+            <button type="button" class="cta cta--sm" data-single-inc="recovery" aria-label="Add Recovery to fridge">Add to fridge <span class="cta__arrow" aria-hidden="true">+</span></button>
             <span class="merch-card__status" data-shop-single-count="recovery" role="status"></span>
           </div>
         </article>
         <article class="drink-card drink-card--glow" id="buy-glow">
           <div class="drink-card__art"><img src="assets/can-glow-front.webp?v=3" alt="Vitcola Glow can"></div>
           <div class="merch-card__title"><h3>Glow</h3><p>₱35</p></div>
-          <p class="merch-card__description">Enjoy Glow any time of day. It has a light, sweet cola finish and contains collagen.</p>
+          <p class="merch-card__description">Enjoy Glow any time of day. It has a light, sweet cola finish and contains collagen and biotin.</p>
           <div class="merch-card__actions">
-            <button type="button" class="cta cta--sm" data-single-inc="glow" aria-label="Add Glow to cart">Add to cart <span class="cta__arrow" aria-hidden="true">+</span></button>
+            <button type="button" class="cta cta--sm" data-single-inc="glow" aria-label="Add Glow to fridge">Add to fridge <span class="cta__arrow" aria-hidden="true">+</span></button>
             <span class="merch-card__status" data-shop-single-count="glow" role="status"></span>
           </div>
         </article>
@@ -84,9 +95,9 @@
     </div>
 
     <div class="pane shop-drinks__packs" data-pane="pack" id="shop-packs">
-      <div class="seg seg--sm" role="group" aria-label="8-pack flavours">
+      <div class="seg seg--sm" role="group" aria-label="8-pack flavors">
         <button type="button" class="seg__btn is-on" data-packmode="random">Random mix</button>
-        <button type="button" class="seg__btn" data-packmode="same">One flavour</button>
+        <button type="button" class="seg__btn" data-packmode="same">One flavor</button>
         <button type="button" class="seg__btn" data-packmode="custom">Build your own</button>
       </div>
       <p class="pack__hint" id="packHint"></p>
@@ -97,9 +108,10 @@
         <button type="button" data-pick="glow"><img src="assets/can-glow-front.webp?v=3" alt=""><span>Glow</span></button>
       </div>
       <div class="pack__actions">
+        <p class="pack__savings">Save ₱20 on eight cans</p>
         <button type="button" class="link" id="packAlt"></button>
         <span class="merch-card__status" id="shopPackStatus" role="status"></span>
-        <button type="button" class="cta cta--sm" id="packAdd">Add 8-pack · ₱280</button>
+        <button type="button" class="cta cta--sm" id="packAdd">Add 8-pack · ₱260</button>
       </div>
     </div>
   </div>
@@ -108,10 +120,14 @@
 <section class="merch" id="merch" aria-labelledby="merch-title">
   <div class="merch__inner">
     <div class="merch__head">
-      <h2 class="attract attract--sec" id="merch-title">Vitcola gear</h2>
+      <h2 class="attract attract--sec" id="merch-title">Vitcola Gear</h2>
 
     </div>
     <ul class="merch__grid" id="merchCatalog"></ul>
+    <div class="shop-fridge-review"><button type="button" class="cta cta--sm shop-cart-bar" id="shopCartBar" data-open-fridge hidden>
+  <span>View fridge <small id="shopCartCount">0 items</small></span>
+  <span class="shop-cart-bar__price"><b id="shopCartTotal">₱0</b><span class="cta__arrow" aria-hidden="true">→</span></span>
+</button></div>
     <noscript><p>Enable JavaScript to browse and add merch to your cart.</p></noscript>
   </div>
 </section>
@@ -125,13 +141,14 @@
   <div class="buy__grid">
     <div class="buy__card">
       <h3>In stores</h3>
-      <p>Look for the slim cans in the chilled aisle.</p>
+      <p>Proposed placement in the chilled aisle.</p>
       <ul class="stores">
         <li><img src="assets/stores/7-eleven-wordmark.svg" alt="7-Eleven" loading="lazy"></li>
         <li><img src="assets/stores/watsons.svg" alt="Watsons" loading="lazy"></li>
         <li><img src="assets/stores/ayala-malls.svg" alt="Ayala Malls" loading="lazy"></li>
         <li><img src="assets/stores/sm.svg" alt="SM" loading="lazy"></li>
       </ul>
+      <p class="buy__note">Concept placement. Store logos belong to their owners.</p>
     </div>
     <div class="buy__card">
       <h3>For stores, teams &amp; events</h3>
@@ -147,7 +164,7 @@
     <div class="sec-head">
       <h2 class="attract attract--sec">Bulk <em>orders.</em></h2>
     </div>
-    <p class="copy copy--lg">Tell us how many cans you need, which flavours you’d like and when you need them.</p>
+    <p class="copy copy--lg">Tell us how many cans you need, which flavors you’d like and when you need them.</p>
     <div class="contact__info">
       <a href="mailto:info@vitcola.com" class="contact__mail">info@vitcola.com</a>
       <p>Mon–Fri · 9 AM–6 PM<br>Metro Manila, Philippines</p>
@@ -158,13 +175,13 @@
     <fieldset class="oform__types">
       <legend>What type of order do you need?</legend>
       <label><input type="radio" name="type" value="retail" checked><span>Retail or wholesale</span></label>
-      <label><input type="radio" name="type" value="events"><span>Event</span></label>
+      <label for="orderEvent"><input id="orderEvent" type="radio" name="type" value="events"><span>Event</span></label>
       <label><input type="radio" name="type" value="premium"><span>Scheduled delivery</span></label>
       <label><input type="radio" name="type" value="teams"><span>Team or gym</span></label>
     </fieldset>
     <div class="oform__grid">
-      <label class="field"><span>Full name</span><input name="name" autocomplete="name" required placeholder="Juan Dela Cruz"></label>
-      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="you@email.com"></label>
+      <div class="field"><label for="orderName">Full name</label><input id="orderName" name="name" autocomplete="name" required placeholder="Your full name" aria-describedby="nameError"><small class="oform__error" id="nameError" hidden></small></div>
+      <div class="field"><label for="orderEmail">Email</label><input id="orderEmail" name="email" type="email" autocomplete="email" required placeholder="you@email.com" aria-describedby="emailError"><small class="oform__error" id="emailError" hidden></small></div>
       <label class="field"><span>Phone <i>(optional)</i></span><input name="phone" type="tel" autocomplete="tel" placeholder="0917 123 4567"></label>
       <label class="field"><span data-org-label>Store or company name</span><input name="org" autocomplete="organization"></label>
       <label class="field"><span data-date-label>Preferred delivery date</span><input name="date" type="date"></label>
@@ -175,7 +192,7 @@
       </label>
     </div>
     <fieldset class="oform__flavs">
-      <legend>Flavours</legend>
+      <legend>Flavors</legend>
       <label><input type="checkbox" name="flav" value="Strength" checked><span>Strength</span></label>
       <label><input type="checkbox" name="flav" value="Recovery" checked><span>Recovery</span></label>
       <label><input type="checkbox" name="flav" value="Glow" checked><span>Glow</span></label>
@@ -189,7 +206,7 @@
     <div class="oform__done" id="formDone" hidden>
       <b>Inquiry preview</b>
       <p id="formDoneText"></p>
-      <p>To send your inquiry, email <a href="mailto:info@vitcola.com">info@vitcola.com</a>.</p>
+      <a class="cta" id="sendOrderEmail" href="mailto:info@vitcola.com">Send by email <span class="cta__arrow" aria-hidden="true">→</span></a>
       <button type="button" class="cta cta--sm cta--ghost" id="formAgain">Start over <span class="cta__arrow">↺</span></button>
     </div>
   </form>
@@ -202,13 +219,13 @@
     <h2 class="attract attract--sec">Good<br>questions.</h2>
   </div>
   <div class="faq__list">
-    <details><summary>Does Vitcola contain caffeine?</summary><p>No. All three flavours are caffeine-free and come in 330 mL slim cans.</p></details>
-    <details><summary>When should I try each flavour?</summary><p>Enjoy Strength before training, Recovery after training and Glow any time of day.</p></details>
-    <details><summary>Which B vitamins does Vitcola contain?</summary><p>All three flavours contain B1, B2, B3, B5, B6, B7, B9 and B12.</p></details>
-    <details><summary>Does Vitcola contain sugar?</summary><p>Yes. All three flavours contain cane sugar. Check the nutrition facts on the Products page for the amount in each flavour.</p></details>
+    <details><summary>Does Vitcola contain caffeine?</summary><p>No. All three flavors are caffeine-free and come in 330 mL slim cans.</p></details>
+    <details><summary>When should I try each flavor?</summary><p>Enjoy Strength before training, Recovery after training and Glow any time of day.</p></details>
+    <details><summary>Which B vitamins does Vitcola contain?</summary><p>All three flavors contain B1, B2, B3, B5, B6, B7, B9 and B12.</p></details>
+    <details><summary>Does Vitcola contain sugar?</summary><p>Yes. All three flavors contain cane sugar. Check the nutrition facts on the Products page for the amount in each flavor.</p></details>
     <details><summary>How should I store my cans?</summary><p>Store unopened cans in a cool place away from direct sunlight. Vitcola is best within 12 months of production. Check the date on the bottom of each can. Serve chilled and finish the drink on the day you open it.</p></details>
-    <details><summary>How do shipping and replacements work?</summary><p>We ship to Metro Manila and Metro Cebu. Orders take two to four days to ship. If a can arrives dented or leaking, send us a photo within seven days of delivery and we’ll replace it.</p></details>
-    <details><summary>Where can I buy Vitcola?</summary><p>Look for Vitcola in the chilled aisle at 7-Eleven, Watsons, Ayala Malls and SM. You can also build a sample order on this page.</p></details>
+    <details><summary>Where would Vitcola ship?</summary><p>The planned delivery areas are Metro Manila and Metro Cebu. For bulk order inquiries, use the form above.</p></details>
+    <details><summary>Where can I buy Vitcola?</summary><p>The stores shown above are proposed retailers for the Vitcola concept. You can build a sample order on this page.</p></details>
   </div>
 </section>
 
@@ -217,43 +234,38 @@
 <footer class="footer" id="footer">
   <div class="footer__top">
     <div class="footer__brand">
-      <img src="assets/logo-h.png?v=2" alt="Vitcola" class="footer__logo">
+      <img src="assets/logo-h.png?v=2" alt="Vitcola" class="footer__logo" width="1477" height="259">
       <p>Taste the vitality in every sip.</p>
     </div>
     <nav class="footer__cols" aria-label="Footer">
-      <div><h4>Shop</h4><a href="products.html">Products</a><a href="#merch" data-native-scroll>Sports merch</a><a href="shop.html#buy">Where to buy</a><button type="button" data-open-fridge>View cart</button></div>
-      <div><h4>Brand</h4><a href="index.html">Home</a><a href="about.html">About us</a><a href="about.html#team">The team</a><a href="shop.html#faq">FAQ</a></div>
-      <div><h4>Contact</h4><a href="mailto:info@vitcola.com">info@vitcola.com</a><a href="shop.html#contact">Bulk order inquiries</a><span>Mon–Fri · 9 AM–6 PM</span><span>Metro Manila, Philippines</span></div>
-      <div>
-        <h4>Follow</h4>
+      <div><h4>Shop</h4><a href="products.html">Products</a><a href="shop.html#merch">Vitcola Gear</a><a href="shop.html#buy">Where to buy</a><button type="button" data-open-fridge>View fridge</button></div>
+      <div><h4>Brand</h4><a href="index.html">Home</a><a href="about.html">About us</a><a href="about.html#team">The team</a><a href="index.html#campaign">Campaign</a></div>
+      <div><h4>Help</h4><a href="shop.html#faq">FAQ</a><a href="shop.html#contact">Bulk orders</a><a href="mailto:info@vitcola.com">info@vitcola.com</a><span>Mon–Fri · <span class="footer__hours">9 AM–6 PM</span></span></div>
+      <div><h4>Follow</h4>
         <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">TikTok</a>
         <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">TikTok</a>
       </div>
     </nav>
   </div>
   <div class="footer__bottom">
-    <p class="footer__small">Vitcola brand concept · Group 1 · This shop uses demo prices and checkout.</p>
-    <p class="footer__legal"><a href="#">Privacy policy</a><a href="#">Terms and conditions</a></p>
+    <p class="footer__small">Vitcola is a student brand concept by Group 1. Prices and checkout are for demonstration.</p>
   </div>
 </footer>
 
-<button type="button" class="cta cta--sm shop-cart-bar" id="shopCartBar" data-open-fridge hidden>
-  <span>View cart <small id="shopCartCount">0 items</small></span>
-  <span class="shop-cart-bar__price"><b id="shopCartTotal">₱0</b><span class="cta__arrow" aria-hidden="true">→</span></span>
-</button>
+
 
 <dialog class="drawer shop-cart" id="drawer" aria-labelledby="shopCartTitle" data-lenis-prevent>
   <div class="drawer__scrim" data-close-fridge></div>
   <div class="drawer__panel">
     <div class="drawer__top">
-      <div><h2 id="shopCartTitle">Your cart</h2><small id="fridgeCount">0 items</small></div>
+      <div><h2 id="shopCartTitle">Your fridge</h2><small id="fridgeCount">0 items</small></div>
       <button type="button" class="drawer__x" data-close-fridge aria-label="Close cart" autofocus>×</button>
     </div>
     <ul class="basket" id="basket"></ul>
     <div class="drawer__foot" id="drawerFoot">
       <div class="total"><span>Total</span><b id="total">₱0</b></div>
-      <button type="button" class="cta cta--block" id="checkout" disabled>Demo checkout <span class="cta__arrow" aria-hidden="true">→</span></button>
+      <button type="button" class="cta cta--block" id="checkout" disabled>Checkout <span class="cta__arrow" aria-hidden="true">→</span></button>
     </div>
     <div class="cheers" id="cheers" hidden>
       <h3>Cheers.</h3>
@@ -265,6 +277,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="common.js?v=20261216b"></script>
+<script src="common.js?v=20261217c"></script>
 </body>
 </html>

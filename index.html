@@ -3,15 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vitcola — Taste the vitality in every sip</title>
+<title>Vitcola | Caffeine-Free Vitamin Cola in the Philippines</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
-<meta name="description" content="Vitcola: your favorite cola with 8 B-complex vitamins and electrolytes. No caffeine. Made for athletes who train hard.">
+<meta name="description" content="Vitcola is a caffeine-free cola with eight B vitamins and electrolytes. Try Strength before training, Recovery after and Glow any time. ₱35 a can.">
+<link rel="canonical" href="https://vitcola-store.vercel.app/">
+<meta property="og:title" content="Vitcola | Taste the vitality in every sip">
+<meta property="og:description" content="Vitcola is a caffeine-free cola with eight B vitamins and electrolytes. Try Strength before training, Recovery after and Glow any time. ₱35 a can.">
+<meta property="og:image" content="https://vitcola-store.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three Vitcola cans in Strength, Recovery and Glow">
+<meta property="og:url" content="https://vitcola-store.vercel.app/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261215g">
+<link rel="stylesheet" href="styles.css?v=20261217h">
 </head>
 <body>
 
@@ -24,7 +34,7 @@
     <a href="products.html">Products</a>
     <a href="shop.html">Shop</a>
   </nav>
-  <button class="nav__fridge" data-open-fridge>Fridge <span class="nav__count" id="cartCount">0</span></button>
+  <button class="nav__fridge" data-open-fridge aria-label="Open fridge (cart)">Fridge <span class="nav__count" id="cartCount">0</span></button>
   <button class="nav__menu" id="navMenu" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu"><i></i><i></i></button>
 </header>
 
@@ -85,10 +95,10 @@
         <span class="line"><span>through</span></span>
         <span class="line"><span>every <em>rep.</em></span></span>
       </h1>
-      <p class="copy">Your favorite cola, enriched with <b>8 B-complex vitamins</b> and electrolytes. Energy from what's inside, not from caffeine.</p>
+      <p class="copy">The cola taste you love, with <b>eight B vitamins</b>, electrolytes and zero caffeine.</p>
     </div>
     <div class="cta-block cta-block--hero" id="heroCta">
-      <p class="cta-block__note">Single can ₱35 · 8-pack ₱280</p>
+      <p class="cta-block__note">Single can ₱35 · 8-pack ₱260</p>
       <button class="cta" data-open-fridge data-tab="pack">Grab an 8-pack <span class="cta__arrow">→</span></button>
     </div>
     <div class="scroll-cue" id="scrollCue"><span></span>Scroll to dive in</div>
@@ -101,7 +111,7 @@
         <h2 class="attract attract--bx">B-vitamins.<br>One slim can.</h2>
       </div>
       <p class="copy">B-complex helps your body turn food into usable energy. So the push you feel in the last set comes from fuel, not from a caffeine spike.</p>
-      <button class="cta cta--ghost" data-jump="recovery">Find your flavour <span class="cta__arrow">↓</span></button>
+      <button class="cta cta--ghost" data-jump="strength">Find your flavor <span class="cta__arrow">↓</span></button>
     </div>
     <ul class="chips" id="chips">
       <li class="chip"><b>B1</b><span>Thiamine</span><i>Turns carbs into fuel</i></li>
@@ -119,18 +129,20 @@
       <div class="flv__head">
         <p class="kicker">N°01 / 03 · The original</p>
         <h2 class="attract attract--flv">Strength</h2>
-        <p class="flv__line">Unleash your inner strength.</p>
+        <p class="flv__line">Fuel the first rep.</p>
       </div>
       <dl class="flv__card">
         <div><dt>Boost</dt><dd>Vitamin B-complex</dd></div>
         <div><dt>Best for</dt><dd>Pre-workout · before you train</dd></div>
         <div><dt>Caffeine</dt><dd>0 mg</dd><dt>Size</dt><dd>330 mL</dd></div>
-        <div><dt>Plus</dt><dd>Electrolytes · natural sugar</dd></div>
+        <div><dt>Plus</dt><dd>Electrolytes · cane sugar</dd></div>
       </dl>
-      <p class="copy flv__copy">The original Vitcola. B-complex for steady energy and electrolytes for hydration, with less fizz so it goes down easy before you train.</p>
-      <div class="cta-block">
-        <p class="cta-block__note">8 cans · ₱280</p>
-        <button class="cta" data-add="strength">Add Strength 8-pack <span class="cta__arrow">+</span></button>
+      <div class="flv__bottom">
+        <p class="copy flv__copy">The original Vitcola pairs classic cola taste and a lighter fizz with eight B vitamins and electrolytes.</p>
+        <div class="cta-block">
+          <p class="cta-block__note">8 cans · ₱260 · Save ₱20</p>
+          <button class="cta" data-add="strength">Add Strength 8-pack <span class="cta__arrow">+</span></button>
+        </div>
       </div>
     </div>
 
@@ -146,16 +158,18 @@
         <div><dt>Supports</dt><dd>Muscle · nerve · bone</dd></div>
         <div><dt>Bonus</dt><dd>Gentle on the stomach</dd></div>
       </dl>
-      <p class="copy flv__copy">Magnesium glycinate is well absorbed and easy on the stomach. It supports relaxed muscles and better sleep after every workout.</p>
-      <div class="cta-block">
-        <p class="cta-block__note">8 cans · ₱280</p>
-        <button class="cta" data-add="recovery">Add Recovery 8-pack <span class="cta__arrow">+</span></button>
+      <div class="flv__bottom">
+        <p class="copy flv__copy">A crisp cola with magnesium glycinate for after training.</p>
+        <div class="cta-block">
+          <p class="cta-block__note">8 cans · ₱260 · Save ₱20</p>
+          <button class="cta" data-add="recovery">Add Recovery 8-pack <span class="cta__arrow">+</span></button>
+        </div>
       </div>
       <ul class="fchips" aria-label="What's inside Recovery">
         <li class="chip fchip"><b>Mg</b><span>Magnesium glycinate</span><i>Helps muscles relax</i></li>
-        <li class="chip fchip"><b>B</b><span>B-complex</span><i>Turns food into energy</i></li>
+        <li class="chip fchip"><b>B</b><span>B‑complex</span><i>Turns food into energy</i></li>
         <li class="chip fchip"><b>Na⁺</b><span>Electrolytes</span><i>Replace what sweat takes</i></li>
-        <li class="chip fchip"><b>Zz</b><span>No caffeine</span><i>Easy on your sleep</i></li>
+        <li class="chip fchip"><b>Zz</b><span>No caffeine</span><i>Easy on your sleep</i></li>
       </ul>
     </div>
 
@@ -169,18 +183,20 @@
         <div><dt>Boost</dt><dd>Collagen + B-complex</dd></div>
         <div><dt>Best for</dt><dd>Anytime · any day</dd></div>
         <div><dt>May help</dt><dd>Joints · skin · recovery</dd></div>
-        <div><dt>Benefits</dt><dd>7 in every can</dd></div>
+        <div><dt>Vitamins</dt><dd>Eight B vitamins</dd></div>
       </dl>
-      <p class="copy flv__copy">Collagen keeps connective tissue strong, and we make less of it as we age. No caffeine, so you can drink Glow any time of day.</p>
-      <div class="cta-block">
-        <p class="cta-block__note">8 cans · ₱280</p>
-        <button class="cta" data-add="glow">Add Glow 8-pack <span class="cta__arrow">+</span></button>
+      <div class="flv__bottom">
+        <p class="copy flv__copy">A light, sweet cola with collagen and biotin for any time of day.</p>
+        <div class="cta-block">
+          <p class="cta-block__note">8 cans · ₱260 · Save ₱20</p>
+          <button class="cta" data-add="glow">Add Glow 8-pack <span class="cta__arrow">+</span></button>
+        </div>
       </div>
       <ul class="fchips" aria-label="What's inside Glow">
         <li class="chip fchip"><b>Col</b><span>Collagen</span><i>Supports skin and joints</i></li>
         <li class="chip fchip"><b>B7</b><span>Biotin</span><i>Supports hair and skin</i></li>
         <li class="chip fchip"><b>Na⁺</b><span>Electrolytes</span><i>Keeps you hydrated</i></li>
-        <li class="chip fchip"><b>0</b><span>Zero caffeine</span><i>Drink it any time of day</i></li>
+        <li class="chip fchip"><b>B</b><span>B‑complex</span><i>Turns food into energy</i></li>
       </ul>
     </div>
 
@@ -197,9 +213,9 @@
       <p class="gauge__sub">Less carbonated · smooth to chug</p>
     </div>
 
-    <!-- flavour switcher -->
+    <!-- flavor switcher -->
     <div class="switcher" id="switcher">
-      <button data-jump="heroCta" class="is-active"><img src="assets/can-strength-front.webp?v=3" alt=""><span>Strength</span></button>
+      <button data-jump="strength" class="is-active"><img src="assets/can-strength-front.webp?v=3" alt=""><span>Strength</span></button>
       <button data-jump="recovery"><img src="assets/can-recovery-front.webp?v=3" alt=""><span>Recovery</span></button>
       <button data-jump="glow"><img src="assets/can-glow-front.webp?v=3" alt=""><span>Glow</span></button>
     </div>
@@ -207,19 +223,39 @@
   </div>
 </section>
 
+<section class="brand-intro" id="brand" aria-labelledby="brand-title">
+  <div class="brand-intro__mark"><img src="assets/logo-h.png?v=2" alt="Vitcola" width="1477" height="259" loading="lazy"></div>
+  <div class="brand-intro__copy">
+    <h2 class="attract attract--sec" id="brand-title">Meet <em>Vitcola.</em></h2>
+    <p class="copy">Vitamins plus cola. Vitcola is a caffeine-free vitamin cola with eight B vitamins and electrolytes, made for before, after and between training sessions.</p>
+    <a class="cta cta--ghost" href="about.html">Our story <span class="cta__arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+
 <!-- ============ PRODUCT POSTERS (horizontal) ============ -->
-<section class="poster-strip" id="posters" aria-labelledby="posters-title">
+<section class="poster-strip" id="campaign" aria-labelledby="posters-title">
   <div class="poster-strip__pin">
     <div class="poster-strip__intro">
       <h2 class="attract" id="posters-title">Made for the<br>ones who <em>grind.</em></h2>
       <p class="copy">Before you train, after you train, and every hour in between. There's a can for each.</p>
-      <p class="poster-strip__hint"><span class="poster-strip__scroll-hint">Scroll to browse</span><span class="poster-strip__swipe-hint">Browse sideways</span> <span aria-hidden="true">→</span></p>
+
     </div>
     <div class="poster-strip__carousel">
       <div class="poster-strip__viewport" role="region" aria-label="Vitcola product posters" tabindex="0" data-lenis-prevent-touch>
-        <ul class="poster-strip__track">
+        <ul class="poster-strip__track" id="posterTrack">
           <li class="campaign-poster campaign-poster--strength">
-            <div class="campaign-poster__art"><img src="assets/poster-strength.webp?v=3" alt="Vitcola Strength poster, Taste the vitality in every sip" width="1080" height="1350" loading="lazy"></div>
+            <button type="button" class="campaign-poster__art" aria-haspopup="dialog"><img src="assets/poster-intro.webp?v=4" alt="Vitcola introductory poster, A new way to taste vitality" width="1080" height="1350" loading="lazy"></button>
+            <div class="campaign-poster__text">
+              <div class="campaign-poster__copy">
+                <p class="campaign-poster__time">The introduction</p>
+                <h3>A new way to<br>taste vitality.</h3>
+                <p class="copy">Classic cola taste with eight B vitamins and electrolytes.</p>
+              </div>
+              <a class="cta cta--sm campaign-poster__buy" href="products.html">Explore the flavors <span class="cta__arrow" aria-hidden="true">→</span></a>
+            </div>
+          </li>
+          <li class="campaign-poster campaign-poster--strength">
+            <button type="button" class="campaign-poster__art" aria-haspopup="dialog"><img src="assets/poster-strength.webp?v=4" alt="Vitcola Strength poster, Taste the vitality in every sip" width="1080" height="1350" loading="lazy"></button>
             <div class="campaign-poster__text">
               <div class="campaign-poster__copy">
                 <p class="campaign-poster__time">Before · Pre-workout</p>
@@ -229,8 +265,19 @@
               <a class="cta cta--sm campaign-poster__buy" href="shop.html#buy-strength">Buy Strength <span class="campaign-poster__price">₱35</span></a>
             </div>
           </li>
+          <li class="campaign-poster campaign-poster--glow">
+            <button type="button" class="campaign-poster__art" aria-haspopup="dialog"><img src="assets/poster-glow.webp?v=4" alt="Vitcola Glow poster, Taste the glow in every sip" width="1080" height="1350" loading="lazy"></button>
+            <div class="campaign-poster__text">
+              <div class="campaign-poster__copy">
+                <p class="campaign-poster__time">Anytime · Every day</p>
+                <h3>Glow,<br>any time.</h3>
+                <p class="copy">Cola with added collagen and biotin.</p>
+              </div>
+              <a class="cta cta--sm campaign-poster__buy" href="shop.html#buy-glow">Buy Glow <span class="campaign-poster__price">₱35</span></a>
+            </div>
+          </li>
           <li class="campaign-poster campaign-poster--recovery">
-            <div class="campaign-poster__art"><img src="assets/poster-recovery.webp?v=3" alt="Vitcola Recovery poster, Taste the recovery in every sip" width="1080" height="1350" loading="lazy"></div>
+            <button type="button" class="campaign-poster__art" aria-haspopup="dialog"><img src="assets/poster-recovery.webp?v=4" alt="Vitcola Recovery poster, Taste the recovery in every sip" width="1080" height="1350" loading="lazy"></button>
             <div class="campaign-poster__text">
               <div class="campaign-poster__copy">
                 <p class="campaign-poster__time">After · Post-workout</p>
@@ -240,51 +287,58 @@
               <a class="cta cta--sm campaign-poster__buy" href="shop.html#buy-recovery">Buy Recovery <span class="campaign-poster__price">₱35</span></a>
             </div>
           </li>
-          <li class="campaign-poster campaign-poster--glow">
-            <div class="campaign-poster__art"><img src="assets/poster-glow.webp?v=3" alt="Vitcola Glow poster, Taste the glow in every sip" width="1080" height="1350" loading="lazy"></div>
-            <div class="campaign-poster__text">
-              <div class="campaign-poster__copy">
-                <p class="campaign-poster__time">Anytime · Every day</p>
-                <h3>Glow,<br>any time.</h3>
-                <p class="copy">Caffeine-free cola with added collagen.</p>
-              </div>
-              <a class="cta cta--sm campaign-poster__buy" href="shop.html#buy-glow">Buy Glow <span class="campaign-poster__price">₱35</span></a>
-            </div>
-          </li>
         </ul>
       </div>
-      <div class="poster-strip__progress" aria-hidden="true"><span></span></div>
+      <div class="poster-strip__controls" role="group" aria-label="Poster navigation">
+        <button type="button" class="poster-strip__step" data-poster-step="-1" aria-label="Previous poster" aria-controls="posterTrack">←</button>
+        <div class="poster-strip__dots">
+          <button type="button" data-poster-index="0" aria-label="Introductory poster" aria-current="true"></button>
+          <button type="button" data-poster-index="1" aria-label="Strength poster"></button>
+          <button type="button" data-poster-index="2" aria-label="Glow poster"></button>
+          <button type="button" data-poster-index="3" aria-label="Recovery poster"></button>
+        </div>
+        <button type="button" class="poster-strip__step" data-poster-step="1" aria-label="Next poster" aria-controls="posterTrack">→</button>
+      </div>
+      <p class="poster-strip__note">Select a poster to enlarge it. Retail logos appear as part of the campaign concept.</p>
     </div>
   </div>
 </section>
 
-<!-- ============ CAMPAIGN FILM ============ -->
 <section class="campaign-film" id="campaign-film" aria-labelledby="film-title">
   <div class="campaign-film__inner">
     <h2 class="attract" id="film-title">Campaign film</h2>
     <div class="campaign-film__placeholder">
       <img src="assets/logo-h.png?v=2" alt="" width="1477" height="259" loading="lazy">
-      <p>Video coming soon</p>
+      <p>Video ad coming soon</p>
     </div>
   </div>
 </section>
-
 </main>
 
-<footer class="footer footer--home" id="footer">
+<dialog class="poster-viewer" id="posterViewer" aria-label="Campaign poster">
+  <button type="button" class="poster-viewer__close" aria-label="Close poster" autofocus>×</button>
+  <div class="poster-viewer__image"></div>
+</dialog>
+
+<footer class="footer" id="footer">
   <div class="footer__top">
     <div class="footer__brand">
-      <img src="assets/logo-h.png?v=2" alt="Vitcola" class="footer__logo">
+      <img src="assets/logo-h.png?v=2" alt="Vitcola" class="footer__logo" width="1477" height="259">
       <p>Taste the vitality in every sip.</p>
     </div>
     <nav class="footer__cols" aria-label="Footer">
-      <div><h4>Shop</h4><a href="products.html">Products</a><a href="shop.html">Shop online</a><a href="shop.html#buy">Where to buy</a><button data-open-fridge>Fridge</button></div>
-      <div><h4>Brand</h4><a href="about.html">About us</a><a href="about.html#team">The team</a><a href="#campaign-film" data-native-scroll>Campaign film</a></div>
-      <div><h4>Help</h4><a href="shop.html#faq">FAQ</a><a href="shop.html#contact">Order &amp; event form</a><span>Metro Manila, Philippines</span></div>
+      <div><h4>Shop</h4><a href="products.html">Products</a><a href="shop.html#merch">Vitcola Gear</a><a href="shop.html#buy">Where to buy</a><button type="button" data-open-fridge>View fridge</button></div>
+      <div><h4>Brand</h4><a href="index.html">Home</a><a href="about.html">About us</a><a href="about.html#team">The team</a><a href="index.html#campaign">Campaign</a></div>
+      <div><h4>Help</h4><a href="shop.html#faq">FAQ</a><a href="shop.html#contact">Bulk orders</a><a href="mailto:info@vitcola.com">info@vitcola.com</a><span>Mon–Fri · <span class="footer__hours">9 AM–6 PM</span></span></div>
+      <div><h4>Follow</h4>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
     </nav>
   </div>
   <div class="footer__bottom">
-    <p class="footer__small">Vitcola brand concept · Group 1 · Prices and checkout are a design demo.</p>
+    <p class="footer__small">Vitcola is a student brand concept by Group 1. Prices and checkout are for demonstration.</p>
   </div>
 </footer>
 
@@ -300,7 +354,7 @@
 
     <div class="seg" role="tablist">
       <button class="seg__btn is-on" data-shoptab="single" role="tab">Single cans<small>₱35 each</small></button>
-      <button class="seg__btn" data-shoptab="pack" role="tab">8-Pack<small>₱280</small></button>
+      <button class="seg__btn" data-shoptab="pack" role="tab">8-pack<small>₱260 · Save ₱20</small></button>
     </div>
 
     <div class="pane is-on" data-pane="single">
@@ -326,16 +380,16 @@
 
     <div class="pane" data-pane="pack">
       <div class="seg seg--sm">
-        <button class="seg__btn is-on" data-packmode="random">Random 8</button>
-        <button class="seg__btn" data-packmode="same">8 of one</button>
-        <button class="seg__btn" data-packmode="custom">Choose your 8</button>
+        <button class="seg__btn is-on" data-packmode="random">Random mix</button>
+        <button class="seg__btn" data-packmode="same">One flavor</button>
+        <button class="seg__btn" data-packmode="custom">Build your own</button>
       </div>
       <p class="pack__hint" id="packHint"></p>
       <div class="slots" id="slots"></div>
       <div class="picks" id="picks"><button data-pick="strength"><img src="assets/can-strength-front.webp?v=3" alt=""><span>Strength</span></button><button data-pick="recovery"><img src="assets/can-recovery-front.webp?v=3" alt=""><span>Recovery</span></button><button data-pick="glow"><img src="assets/can-glow-front.webp?v=3" alt=""><span>Glow</span></button></div>
       <div class="pack__actions">
         <button class="link" id="packAlt"></button>
-        <button class="cta cta--sm" id="packAdd">Add 8-pack · ₱280</button>
+        <button class="cta cta--sm" id="packAdd">Add 8-pack · ₱260</button>
       </div>
     </div>
 
@@ -361,9 +415,9 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="common.js?v=20261216"></script>
-<script src="home.js?v=20261215d"></script>
+<script src="common.js?v=20261217c"></script>
+<script src="home.js?v=20261217h"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-<script type="module" src="stage3d.js?v=2"></script>
+<script type="module" src="stage3d.js?v=20261217c"></script>
 </body>
 </html>
