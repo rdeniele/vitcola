@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261217j">
+<link rel="stylesheet" href="styles.css?v=20261218a">
 </head>
 <body>
 
@@ -93,7 +93,7 @@
       <h1 class="attract">
         <span class="line"><span>Power</span></span>
         <span class="line"><span>through</span></span>
-        <span class="line"><span>every <em>rep.</em></span></span>
+        <span class="line"><span>every <em>rep</em></span></span>
       </h1>
       <p class="copy">The cola taste you love, with <b>eight B vitamins</b>, electrolytes and zero caffeine.</p>
     </div>
@@ -108,7 +108,7 @@
       <p class="kicker">Strength · the main ingredient</p>
       <div class="bx__head">
         <span class="bx__eight" id="bxEight">8</span>
-        <h2 class="attract attract--bx">B-vitamins.<br>One slim can.</h2>
+        <h2 class="attract attract--bx">B-vitamins<br>One slim can</h2>
       </div>
       <p class="copy">B-complex helps your body turn food into usable energy. So the push you feel in the last set comes from fuel, not from a caffeine spike.</p>
       <button class="cta cta--ghost" data-jump="strength">Find your flavor <span class="cta__arrow">↓</span></button>
@@ -129,7 +129,7 @@
       <div class="flv__head">
         <p class="kicker">N°01 / 03 · The original</p>
         <h2 class="attract attract--flv">Strength</h2>
-        <p class="flv__line">Fuel the first rep.</p>
+        <p class="flv__line">Fuel the first rep</p>
       </div>
       <dl class="flv__card">
         <div><dt>Boost</dt><dd>Vitamin B-complex</dd></div>
@@ -223,34 +223,23 @@
   </div>
 </section>
 
-<!-- ============ PRODUCT POSTERS (horizontal) ============ -->
-<section class="poster-strip" id="campaign" aria-labelledby="posters-title">
+<!-- ============ PRODUCT POSTERS ============ -->
+<section class="poster-strip" id="campaign" aria-label="Vitcola product posters">
   <div class="poster-strip__pin">
-    <div class="poster-strip__intro">
-      <h2 class="attract" id="posters-title">Made for the<br>ones who <em>grind.</em></h2>
-      <p class="copy">Before you train, after you train, and every hour in between. There's a can for each.</p>
-
+    <div class="poster-strip__intro" aria-label="Vitcola introductory poster">
+      <button type="button" class="campaign-poster__art" aria-haspopup="dialog" aria-label="Open introductory poster">
+        <img src="assets/poster-intro.webp?v=4" alt="Vitcola introductory poster, A new way to taste vitality" width="1080" height="1350" loading="lazy">
+      </button>
     </div>
     <div class="poster-strip__carousel">
       <div class="poster-strip__viewport" role="region" aria-label="Vitcola product posters" tabindex="0" data-lenis-prevent-touch>
         <ul class="poster-strip__track" id="posterTrack">
           <li class="campaign-poster campaign-poster--strength">
-            <button type="button" class="campaign-poster__art" aria-haspopup="dialog"><img src="assets/poster-intro.webp?v=4" alt="Vitcola introductory poster, A new way to taste vitality" width="1080" height="1350" loading="lazy"></button>
-            <div class="campaign-poster__text">
-              <div class="campaign-poster__copy">
-                <p class="campaign-poster__time">The introduction</p>
-                <h3>A new way to<br>taste vitality.</h3>
-                <p class="copy">Classic cola taste with eight B vitamins and electrolytes.</p>
-              </div>
-              <a class="cta cta--sm campaign-poster__buy" href="products.html">Explore the flavors <span class="cta__arrow" aria-hidden="true">→</span></a>
-            </div>
-          </li>
-          <li class="campaign-poster campaign-poster--strength">
             <button type="button" class="campaign-poster__art" aria-haspopup="dialog"><img src="assets/poster-strength.webp?v=4" alt="Vitcola Strength poster, Taste the vitality in every sip" width="1080" height="1350" loading="lazy"></button>
             <div class="campaign-poster__text">
               <div class="campaign-poster__copy">
                 <p class="campaign-poster__time">Before · Pre-workout</p>
-                <h3>Fuel the<br>first rep.</h3>
+                <h3>Fuel the<br>first rep</h3>
                 <p class="copy">The original Vitcola, with B-complex vitamins and a lighter fizz.</p>
               </div>
               <a class="cta cta--sm campaign-poster__buy" href="shop.html#buy-strength">Buy Strength <span class="campaign-poster__price">₱35</span></a>
@@ -261,7 +250,7 @@
             <div class="campaign-poster__text">
               <div class="campaign-poster__copy">
                 <p class="campaign-poster__time">Anytime · Every day</p>
-                <h3>Glow,<br>any time.</h3>
+                <h3>Glow<br>any time</h3>
                 <p class="copy">Cola with added collagen and biotin.</p>
               </div>
               <a class="cta cta--sm campaign-poster__buy" href="shop.html#buy-glow">Buy Glow <span class="campaign-poster__price">₱35</span></a>
@@ -272,7 +261,7 @@
             <div class="campaign-poster__text">
               <div class="campaign-poster__copy">
                 <p class="campaign-poster__time">After · Post-workout</p>
-                <h3>Leg day's<br>best friend.</h3>
+                <h3>Leg day's<br>best friend</h3>
                 <p class="copy">Post-workout cola with added magnesium glycinate.</p>
               </div>
               <a class="cta cta--sm campaign-poster__buy" href="shop.html#buy-recovery">Buy Recovery <span class="campaign-poster__price">₱35</span></a>
@@ -283,14 +272,12 @@
       <div class="poster-strip__controls" role="group" aria-label="Poster navigation">
         <button type="button" class="poster-strip__step" data-poster-step="-1" aria-label="Previous poster" aria-controls="posterTrack">←</button>
         <div class="poster-strip__dots">
-          <button type="button" data-poster-index="0" aria-label="Introductory poster" aria-current="true"></button>
-          <button type="button" data-poster-index="1" aria-label="Strength poster"></button>
-          <button type="button" data-poster-index="2" aria-label="Glow poster"></button>
-          <button type="button" data-poster-index="3" aria-label="Recovery poster"></button>
+          <button type="button" data-poster-index="0" aria-label="Strength poster" aria-current="true"></button>
+          <button type="button" data-poster-index="1" aria-label="Glow poster"></button>
+          <button type="button" data-poster-index="2" aria-label="Recovery poster"></button>
         </div>
         <button type="button" class="poster-strip__step" data-poster-step="1" aria-label="Next poster" aria-controls="posterTrack">→</button>
       </div>
-      <p class="poster-strip__note">Select a poster to enlarge it. Retail logos appear as part of the campaign concept.</p>
     </div>
   </div>
 </section>
@@ -399,7 +386,7 @@
       <div class="cheers__cans">
         <img src="assets/can-recovery-tilt.webp?v=3" alt=""><img src="assets/can-strength-tilt.webp?v=3" alt=""><img src="assets/can-glow-tilt.webp?v=3" alt="">
       </div>
-      <h3>Cheers.</h3>
+      <h3>Cheers</h3>
       <p id="cheersText"></p>
       <p class="footer__small">Concept demo. No real order was placed.</p>
       <button class="cta" data-close-fridge>Back to the drink</button>
@@ -411,7 +398,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="common.js?v=20261217c"></script>
-<script src="home.js?v=20261217h"></script>
+<script src="home.js?v=20261218a"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module" src="stage3d.js?v=20261217c"></script>
 </body>

@@ -472,7 +472,7 @@ let activePoster = 0;
 let pinnedPosters;
 let posterTrigger;
 
-posterTrack.addEventListener('click', event => {
+posterStrip.addEventListener('click', event => {
   const trigger = event.target.closest('.campaign-poster__art');
   if (!trigger) return;
   const image = $('img', trigger).cloneNode();
