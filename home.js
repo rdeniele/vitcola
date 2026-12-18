@@ -458,18 +458,9 @@ function jumpTo(label) {
 }
 $$('[data-jump]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); jumpTo(el.dataset.jump); }));
 
-/* Posters use native horizontal swiping on narrow or short screens. On larger
-   screens the same buttons and focus behavior drive the pinned scroll. */
 const posterStrip = $('#campaign');
-const posterViewport = $('.poster-strip__viewport', posterStrip);
-const posterTrack = $('#posterTrack', posterStrip);
-const posterCards = $$('.campaign-poster', posterTrack);
-const posterDots = $$('[data-poster-index]', posterStrip);
-const posterSteps = $$('[data-poster-step]', posterStrip);
 const posterViewer = $('#posterViewer');
 const posterViewerImage = $('.poster-viewer__image', posterViewer);
-let activePoster = 0;
-let pinnedPosters;
 let posterTrigger;
 
 posterStrip.addEventListener('click', event => {
@@ -494,80 +485,64 @@ posterViewer.addEventListener('click', event => {
 posterViewer.addEventListener('close', () => {
   lenis.start();
   posterTrigger.focus({ preventScroll: true });
+  posterTrigger = null;
 });
 
-function selectPoster(index) {
-  activePoster = index;
-  posterDots.forEach((dot, i) => {
-    if (i === index) dot.setAttribute('aria-current', 'true');
-    else dot.removeAttribute('aria-current');
-  });
-  posterSteps[0].disabled = index === 0;
-  posterSteps[1].disabled = index === posterCards.length - 1;
-}
-
-function nearestPoster(distance, offset) {
-  return posterCards.reduce((best, card, i) =>
-    Math.abs(offset(card) - distance) < Math.abs(offset(posterCards[best]) - distance) ? i : best, 0);
-}
-
-function posterOffset(card) {
-  return Math.min(card.offsetLeft, posterViewport.scrollWidth - posterViewport.clientWidth);
-}
-
-function openPoster(index) {
-  const next = gsap.utils.clamp(0, posterCards.length - 1, index);
-  if (pinnedPosters) pinnedPosters(next);
-  else posterViewport.scrollTo({ left: posterOffset(posterCards[next]), behavior: reduced ? 'instant' : 'smooth' });
-  selectPoster(next);
-}
-
-posterSteps.forEach(button => button.addEventListener('click', () => openPoster(activePoster + Number(button.dataset.posterStep))));
-posterDots.forEach(button => button.addEventListener('click', () => openPoster(Number(button.dataset.posterIndex))));
-posterViewport.addEventListener('scroll', () => {
-  if (!pinnedPosters) selectPoster(nearestPoster(posterViewport.scrollLeft, posterOffset));
-}, { passive: true });
-posterViewport.addEventListener('keydown', event => {
-  if (event.target !== posterViewport || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-  event.preventDefault();
-  openPoster(activePoster + (event.key === 'ArrowLeft' ? -1 : 1));
-});
-selectPoster(0);
-
-gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-  const pin = $('.poster-strip__pin', posterStrip);
-  const lead = $('.poster-strip__intro', posterStrip);
-  const carousel = $('.poster-strip__carousel', posterStrip);
+// Keep neighboring artwork visible and give each poster a short reading pause.
+gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 310px)', () => {
+  const rail = $('.poster-rail', posterStrip);
+  const cards = $$('.campaign-poster__art', rail);
+  const progress = $('.poster-progress', posterStrip);
+  const steps = $$('button', progress);
   posterStrip.classList.add('poster-strip--pinned');
-  posterViewport.scrollLeft = 0;
-
-  const travel = () => Math.max(0, carousel.offsetLeft + posterTrack.offsetWidth - pin.clientWidth);
-  const center = card => gsap.utils.clamp(0, travel(), carousel.offsetLeft + card.offsetLeft - (pin.clientWidth - card.offsetWidth) / 2);
-  const animation = gsap.to([lead, posterTrack], { x: () => -travel(), ease: 'none' });
+  progress.hidden = false;
+  const last = cards.length - 1;
+  function render({ progress: fraction }) {
+    const raw = fraction * last;
+    const start = Math.floor(raw);
+    const t = gsap.utils.clamp(0, 1, (raw - start - .16) / .68);
+    const position = start + t * t * (3 - 2 * t);
+    // Three quarters of each settled poster remain visible.
+    const spread = Math.max(0, position - 1);
+    rail.style.setProperty('--size', 2.5 / (1 + .75 * spread));
+    cards.forEach((card, i) => {
+      if (i > 0) {
+        const arrival = i === 1 ? 1 : gsap.utils.clamp(0, 1, position - i + 1);
+        const shift = (i - 1 - spread / 2) * 75 + (1 - arrival) * 110;
+        card.style.setProperty('--shift', shift + '%');
+        card.style.setProperty('--visibility', Math.min(1, arrival * 3));
+        card.style.setProperty('--scale', i === 1 ? .88 + .12 * Math.min(1, position) : 1);
+        card.style.pointerEvents = arrival ? '' : 'none';
+      }
+      steps[i].style.setProperty('--fill', gsap.utils.clamp(0, 1, position + 1 - i) * 100 + '%');
+      if (i === Math.round(position)) steps[i].setAttribute('aria-current', 'step');
+      else steps[i].removeAttribute('aria-current');
+    });
+  }
   const scroll = ScrollTrigger.create({
-    trigger: posterStrip, pin, start: 'top top', end: () => '+=' + travel(),
-    scrub: 0.8, animation, invalidateOnRefresh: true,
-    onUpdate: ({ progress }) => selectPoster(nearestPoster(progress * travel(), center)),
+    trigger: posterStrip, start: 'top top', end: 'bottom bottom',
+    onRefresh: render, onUpdate: render
   });
-
-  pinnedPosters = index => {
-    lenis.scrollTo(scroll.start + center(posterCards[index]), { immediate: true });
-    scroll.getTween()?.progress(1);
+  render(scroll);
+  function goTo(index, immediate) {
+    lenis.scrollTo(scroll.start + (scroll.end - scroll.start) * index / last, { immediate, duration: .65 });
+  }
+  const select = event => {
+    const index = steps.indexOf(event.target.closest('button'));
+    if (index >= 0) goTo(index, false);
   };
-
-  const revealFocusedPosterControl = ({ target }) => {
-    const card = target.closest('.campaign-poster');
-    if (!card) return;
-    const control = target.getBoundingClientRect();
-    const area = pin.getBoundingClientRect();
-    if (control.left < area.left || control.right > area.right) pinnedPosters(posterCards.indexOf(card));
+  const reveal = event => {
+    const index = cards.indexOf(event.target);
+    if (index >= 0 && event.target.matches(':focus-visible') && event.target !== posterTrigger) goTo(index, true);
   };
-  posterViewport.addEventListener('focusin', revealFocusedPosterControl);
+  progress.addEventListener('click', select);
+  rail.addEventListener('focusin', reveal);
   return () => {
-    pinnedPosters = null;
-    posterViewport.removeEventListener('focusin', revealFocusedPosterControl);
+    progress.removeEventListener('click', select);
+    rail.removeEventListener('focusin', reveal);
+    cards.forEach(card => card.style.removeProperty('pointer-events'));
+    progress.hidden = true;
     posterStrip.classList.remove('poster-strip--pinned');
-    selectPoster(nearestPoster(posterViewport.scrollLeft, posterOffset));
   };
 });
 

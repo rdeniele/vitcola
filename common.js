@@ -458,8 +458,8 @@ if (!reduced) {
 
   // line-up: cards deal in like cards; each can floats and turns with the scroll
   from('.prod', { y: 140, rotation: i => [-7, 0, 7][i % 3], autoAlpha: 0, stagger: 0.12, duration: 1, ease: 'power3.out' }, '.lineup__grid', 'top 88%');
-  $$('.prod img').forEach((img, i) => gsap.fromTo(img, { y: 50, rotation: [-12, 8, -6][i % 3] }, { y: -40, rotation: [8, -10, 12][i % 3], ease: 'none', scrollTrigger: { trigger: img.closest('.prod'), start: 'top bottom', end: 'bottom top', scrub: true } }));
-  from('.spec div', { x: 30, autoAlpha: 0, stagger: 0.03, duration: 0.5, ease: 'power2.out' }, '.lineup__grid', 'top 60%');
+  $$('.prod img').forEach((img, i) => gsap.fromTo(img, { yPercent: 4, rotation: [-9, -5, -8][i % 3] }, { yPercent: -4, rotation: [-4, -9, -5][i % 3], ease: 'none', scrollTrigger: { trigger: img.closest('.prod'), start: 'top bottom', end: 'bottom top', scrub: true } }));
+  from('.spec div', { x: 8, autoAlpha: 0, stagger: 0.03, duration: 0.5, ease: 'power2.out' }, '.lineup__grid', 'top 60%');
   // packaging: the 8 cans drop into the box one by one as you scroll
   if (ok('.pack__cans')) gsap.fromTo('.pack__cans img', { y: -160, autoAlpha: 0, rotation: () => gsap.utils.random(-35, 35) },
     { y: 0, autoAlpha: 1, rotation: 0, stagger: 0.1, ease: 'bounce.out', scrollTrigger: { trigger: '.pack', start: 'top 85%', end: 'center 60%', scrub: 0.6 } });
