@@ -471,8 +471,6 @@ if (!reduced) {
     const t = gsap.timeline({ scrollTrigger: st(s, 'top 75%') });
     t.from(s.querySelectorAll('.strip__cans img'), { x: -120 * dir, y: 60, rotation: -20 * dir, autoAlpha: 0, stagger: 0.1, duration: 1, ease: 'power3.out' })
       .from(s.querySelectorAll('.strip__text > *'), { x: 60 * dir, autoAlpha: 0, stagger: 0.07, duration: 0.7, ease: 'power3.out' }, 0.15);
-    const word = s.querySelector('.strip__word');
-    if (word) gsap.fromTo(word, { xPercent: -10 * dir }, { xPercent: 10 * dir, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
   // product info: the label swings in, its rows tick in one by one
