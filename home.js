@@ -546,6 +546,28 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 
   };
 });
 
+const film = $('.campaign-film__video');
+const playFilm = $('.campaign-film__play');
+playFilm.hidden = !film.paused;
+playFilm.addEventListener('click', () => {
+  film.play().catch(() => { playFilm.hidden = !film.paused; });
+});
+film.addEventListener('play', () => {
+  if (document.activeElement === playFilm) film.focus({ preventScroll: true });
+  playFilm.hidden = true;
+});
+film.addEventListener('ended', () => { playFilm.hidden = false; });
+
+gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+  gsap.timeline({
+    scrollTrigger: { trigger: '.campaign-film__inner', start: 'top 88%', toggleActions: 'play none none reset' },
+    defaults: { ease: 'power3.out', clearProps: 'transform,opacity' }
+  })
+    .from('#film-title', { x: -36, opacity: 0, duration: .65 })
+    .from('.campaign-film__player', { y: 52, scale: .94, opacity: 0, duration: .9 }, .12)
+    .from('.campaign-film__play', { scale: .5, opacity: 0, duration: .45, ease: 'back.out(1.5)' }, .55);
+});
+
 /* =========================================================
    BOOT
    ========================================================= */
