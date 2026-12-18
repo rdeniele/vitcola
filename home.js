@@ -548,15 +548,21 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 
 
 const film = $('.campaign-film__video');
 const playFilm = $('.campaign-film__play');
-playFilm.hidden = !film.paused;
+const filmLabels = { ready: 'Play film', playing: 'Pause film', paused: 'Resume film', ended: 'Replay film' };
+function syncFilm() {
+  const state = film.ended ? 'ended' : !film.paused ? 'playing' : film.currentTime ? 'paused' : 'ready';
+  playFilm.dataset.state = state;
+  playFilm.setAttribute('aria-label', filmLabels[state]);
+  film.controls = state === 'playing' || document.fullscreenElement === film || film.webkitDisplayingFullscreen;
+}
+playFilm.hidden = false;
+syncFilm();
 playFilm.addEventListener('click', () => {
-  film.play().catch(() => { playFilm.hidden = !film.paused; });
+  if (film.paused || film.ended) film.play().catch(syncFilm);
+  else film.pause();
 });
-film.addEventListener('play', () => {
-  if (document.activeElement === playFilm) film.focus({ preventScroll: true });
-  playFilm.hidden = true;
-});
-film.addEventListener('ended', () => { playFilm.hidden = false; });
+['play', 'pause', 'ended', 'webkitendfullscreen'].forEach(event => film.addEventListener(event, syncFilm));
+document.addEventListener('fullscreenchange', syncFilm);
 
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
   gsap.timeline({
@@ -565,7 +571,7 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
   })
     .from('#film-title', { x: -36, opacity: 0, duration: .65 })
     .from('.campaign-film__player', { y: 52, scale: .94, opacity: 0, duration: .9 }, .12)
-    .from('.campaign-film__play', { scale: .5, opacity: 0, duration: .45, ease: 'back.out(1.5)' }, .55);
+    .from('.campaign-film__prompt', { scale: .8, opacity: 0, duration: .45, ease: 'back.out(1.5)' }, .55);
 });
 
 /* =========================================================
